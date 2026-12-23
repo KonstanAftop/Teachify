@@ -1,0 +1,1402 @@
+:root {
+  font-family: 'Geist', sans-serif;
+  font-size: 14px;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  display: flex;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  border: 1px solid #e0e0e0;
+  background: white;
+  border-radius: 9px;
+  padding: 10px 14px;
+  color: inherit;
+}
+button:hover {
+  background: #eeeeee;
+}
+button:focus-visible {
+  outline: 2px solid #5f5f5f;
+  outline-offset: 3px;
+}
+.label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #919191;
+  margin: 55px 10px 16px;
+}
+main {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+#title {
+  display: block;
+  font-family: 'Geist', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  margin-top: 8px;
+  outline-color: #a6a6a6;
+}
+nav {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 14px 38px;
+}
+.modes {
+  border-radius: 11px;
+  display: flex;
+}
+.modes button {
+  border: 0;
+  background: transparent;
+}
+.hint {
+  margin-left: auto;
+  font-size: 11px;
+  color: #9a9a9a;
+}
+#zoomLabel {
+  font-size: 11px;
+}
+#viewport {
+  overflow: auto;
+  flex: 1;
+  position: relative;
+}
+#surface {
+  width: 780px;
+  min-height: 950px;
+  margin: 0 auto;
+  background-color: #fefefe;
+  background-image:
+    linear-gradient(#e9e9e980 1px, transparent 1px), linear-gradient(90deg, #e9e9e980 1px, transparent 1px);
+  background-size: 24px 24px;
+  box-shadow: 0 5px 30px #33333310;
+  border: 1px solid #e3e3e3;
+  padding: 40px 44px;
+  transform-origin: top left;
+}
+.block {
+  position: relative;
+  margin: 15px 0;
+  padding: 18px 22px;
+  background: #fefefeeb;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  max-width: 100%;
+  min-width: 200px;
+}
+.block:hover {
+  border-color: #c3c3c3;
+}
+.block.text {
+  font-size: 17px;
+  white-space: pre-wrap;
+  line-height: 1.7;
+}
+.block.math {
+  font-size: 28px;
+}
+.block img {
+  max-width: 100%;
+  max-height: 480px;
+}
+.block svg {
+  max-width: 100%;
+  height: auto;
+}
+.fraction {
+  display: inline-flex;
+  vertical-align: middle;
+  flex-direction: column;
+  text-align: center;
+  font-size: 0.85em;
+  margin: 0 4px;
+}
+.fraction span:first-child {
+  border-bottom: 1px solid;
+  padding: 0 5px;
+}
+.fraction span:last-child {
+  padding: 0 5px;
+}
+.toolbar {
+  position: fixed;
+  bottom: 40px;
+  left: calc(50% + 112px);
+  transform: translateX(-50%);
+  display: flex;
+  background: #fff;
+  border: 1px solid #e3e3e3;
+  box-shadow: 0 8px 35px #35353520;
+  border-radius: 16px;
+  padding: 8px;
+  gap: 4px;
+}
+.toolbar button {
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 24px;
+  min-width: 88px;
+}
+.toolbar span {
+  font-size: 10px;
+}
+dialog {
+  border: 1px solid #e1e1e1;
+  width: 560px;
+  max-width: 95vw;
+  padding: 28px;
+  color: #373737;
+  box-shadow: 0 20px 80px #2e2e2e30;
+}
+dialog::backdrop {
+  background: #34343440;
+  backdrop-filter: blur(3px);
+}
+.dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+h2 {
+  font-family: 'Geist', sans-serif;
+  font-size: 23px;
+}
+.templates {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+dialog p {
+  font-size: 11px;
+  color: #878787;
+  line-height: 1.6;
+}
+textarea {
+  width: 100%;
+  resize: vertical;
+  margin: 15px 0;
+  border: 1px solid #d3d3d3;
+  border-radius: 10px;
+  padding: 15px;
+  font-size: 20px;
+}
+#preview {
+  min-height: 70px;
+  padding: 15px;
+  background: #f6f6f6;
+  border-radius: 10px;
+}
+.primary {
+  border: 0;
+}
+label {
+  display: block;
+  margin: 15px 0;
+}
+select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+}
+#coefficients {
+  display: flex;
+  gap: 20px;
+}
+#coefficients input {
+  width: 90px;
+  padding: 10px;
+  border: 1px solid #d2d2d2;
+  border-radius: 7px;
+  display: block;
+}
+.free #surface {
+  margin: 0;
+  width: 3000px;
+  height: 2400px;
+  position: relative;
+  box-shadow: none;
+}
+.free #blocks {
+  position: absolute;
+  inset: 90px 40px;
+}
+.free .block {
+  position: absolute;
+  width: 580px;
+  touch-action: none;
+}
+.free .block::before {
+  font:
+    10px 'Geist',
+    sans-serif;
+  color: #949494;
+  display: block;
+  margin-bottom: 12px;
+  cursor: grab;
+}
+@media (max-width: 900px) {
+  .toolbar {
+    left: 50%;
+  }
+  nav {
+    padding: 12px;
+  }
+  .hint {
+    display: none;
+  }
+  #surface {
+    width: 100%;
+    min-width: 350px;
+    padding: 25px 20px;
+  }
+  .toolbar button {
+    min-width: 58px;
+    padding: 8px;
+  }
+  .toolbar span {
+    font-size: 9px;
+  }
+}
+/* Direct writing in book mode: each step is an editable line. */
+.line-wrap {
+  position: relative;
+}
+.line-input {
+  display: block;
+  width: 100%;
+  min-height: 30px;
+  max-height: 400px;
+  overflow-y: auto;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  resize: none;
+  outline: none;
+  font:
+    20px/1.4 'Cambria Math',
+    Georgia,
+    serif;
+}
+.text .line-input {
+  font:
+    15px/1.5 'Geist',
+    sans-serif;
+}
+.line-input::placeholder {
+  font:
+    15px/2 'Geist',
+    sans-serif;
+  color: #9d9d9d;
+}
+.line-wrap:not(.editing):has(.line-render:not([hidden])) .line-input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: text;
+  height: 100% !important;
+  min-height: 100%;
+}
+.line-render {
+  font-size: 20px;
+  line-height: 1.4;
+  min-height: 30px;
+  padding: 3px 0;
+  white-space: pre-wrap;
+  pointer-events: none;
+}
+.editing .line-render {
+  font-size: 20px;
+  color: #686868;
+  padding: 6px 12px;
+  background: #f0f0f0;
+  border-radius: 6px;
+  margin: 5px 0;
+}
+.slash-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: min(350px, 100%);
+  padding: 6px;
+  background: white;
+  border: 1px solid #dadada;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px #33333320;
+  z-index: 10;
+}
+.slash-menu button {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  font-size: 13px;
+}
+.line-render[hidden],
+.slash-menu[hidden] {
+  display: none;
+}
+.line-input {
+  padding: 3px 0;
+}
+#viewport {
+  scroll-padding-bottom: 130px;
+}
+#surface.paged {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  min-height: 0;
+  max-width: none;
+}
+.book-page {
+  position: relative;
+  margin: 0 0 28px;
+  background-size: 24px 24px;
+  border: 1px solid #dedede;
+  box-shadow: 0 4px 20px #33333310;
+}
+.book-object {
+  position: absolute;
+  min-width: 150px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 5px;
+}
+.book-object:hover,
+.book-object:focus-within {
+  z-index: 3;
+}
+.object-grip {
+  cursor: grab;
+  touch-action: none;
+}
+.object-body {
+  max-height: 820px;
+  overflow: auto;
+}
+.object-body img,
+.object-body svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
+.book-line {
+  padding: 0 3px;
+}
+.book-line .line-render {
+  font-size: 20px;
+}
+.book-line .editing .line-render:not([hidden]) {
+  font-size: 20px;
+  padding: 4px 8px;
+  margin: 2px 0;
+  background: #f0f0f0;
+}
+.object-resize {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  padding: 0;
+  width: 19px;
+  height: 19px;
+  border-radius: 4px;
+  font-size: 13px;
+  visibility: hidden;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+.book-object:hover .object-resize,
+.book-object:focus-within .object-resize {
+  visibility: visible;
+}
+.page-warning {
+  font-size: 11px;
+  padding: 7px;
+  background: #f3f3f3;
+  color: #565656;
+  width: 100%;
+  margin-top: 5px;
+}
+.page-warning[hidden] {
+  display: none;
+}
+.book-object .slash-menu {
+  position: relative;
+  top: auto;
+}
+.book-page:focus-within {
+  border-color: #b7b7b7;
+}
+
+.radical {
+  display: inline-flex;
+  align-items: baseline;
+}
+.radical > span {
+  border-top: 1px solid currentColor;
+  padding: 0 3px;
+}
+.fraction {
+  line-height: 1.25;
+}
+.line-render sup {
+  font-size: 0.7em;
+}
+
+/* Workspace-first layout */
+:root {
+  color: #222;
+  background: #e9e9eb;
+}
+body {
+  height: 100dvh;
+}
+#title {
+  font:
+    500 13px 'Geist',
+    sans-serif;
+  width: 100%;
+  margin: 0;
+  padding: 9px 7px;
+  background: #eeeef0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #333;
+}
+#title:focus {
+  outline: 1px solid #888;
+}
+.modes {
+  padding: 3px;
+  background: #e9e9ec;
+}
+.modes button {
+  flex: 1;
+  padding: 8px;
+  font-size: 12px;
+}
+.modes .selected {
+  background: #303037;
+  color: white;
+  box-shadow: none;
+}
+.zoom-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.zoom-controls button {
+  padding: 6px 12px;
+}
+#export {
+  font-size: 12px;
+  background: white;
+  border: 1px solid #d9d9dd;
+}
+main {
+  height: 100dvh;
+}
+#viewport {
+  background: #e9e9eb;
+}
+.book-page {
+  background-color: #fff;
+  border-color: #d7d7db;
+}
+.book-object {
+  background: transparent;
+}
+.book-object:hover,
+.book-object:focus-within {
+  border-color: #b8b8c0;
+}
+.line-input,
+.line-render {
+  color: #202024;
+}
+.book-line .editing .line-render:not([hidden]),
+.editing .line-render {
+  display: none;
+}
+.primary:hover {
+  background: #19191e;
+}
+button:focus-visible {
+  outline-color: #5c5c69;
+}
+#surface.paged {
+  margin: 0 auto;
+}
+.slash-menu button[aria-selected='true'] {
+  background: #e9e9ee;
+  color: #26262e;
+}
+@media (max-width: 900px) {
+  #viewport {
+    padding: 12px;
+  }
+  #title {
+    font-size: 12px;
+  }
+}
+@media (max-width: 540px) {
+  .modes button {
+    padding: 6px;
+  }
+  #export {
+    font-size: 10px;
+    padding: 8px 4px;
+  }
+}
+.book-object:hover .line-input::placeholder,
+.line-wrap.editing .line-input::placeholder {
+  color: #8a8a93;
+}
+.book-object .line-input {
+  scroll-margin: 35px;
+}
+.book-object.object-selected,
+.block.object-selected {
+  border: 1px solid #72727e;
+  outline: none;
+}
+.book-object.object-selected .object-resize {
+  visibility: visible;
+}
+.object-grip {
+  min-width: 28px;
+}
+.free .block::before {
+  content: '⠿';
+}
+
+/* ---------- Colour tokens (light) ---------- */
+:root {
+  --ink-red: #c62828;
+  --ink-blue: #1565c0;
+  --ink-green: #2e7d32;
+  --ink-orange: #d84315;
+  --ink-purple: #6a1b9a;
+  --graph-grid: #e8e8ed;
+  --graph-axis: #92929d;
+  --graph-text: #34343d;
+  --shape-fill: #e5e5eb80;
+  --shape-stroke: #45454e;
+}
+.g-grid {
+  stroke: var(--graph-grid);
+}
+.g-axis {
+  stroke: var(--graph-axis);
+}
+.g-curve {
+  stroke: var(--graph-curve);
+}
+.graph text {
+  fill: var(--graph-text);
+}
+.shape {
+  fill: var(--shape-fill);
+  stroke: var(--shape-stroke);
+}
+
+/* ---------- Dark mode (screen only; the PDF always prints light) ---------- */
+@media screen {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    color: #e4e4e8;
+    background: #141417;
+    --ink-red: #ff8a80;
+    --ink-blue: #82b1ff;
+    --ink-green: #81c784;
+    --ink-orange: #ffb74d;
+    --ink-purple: #ce93d8;
+    --graph-grid: #2e2e35;
+    --graph-axis: #76767f;
+    --graph-text: #b4b4bc;
+    --shape-fill: #3a3a4280;
+    --shape-stroke: #c8c8d0;
+  }
+  [data-theme='dark'] button {
+    background: #26262b;
+    border-color: #36363d;
+    color: #e4e4e8;
+  }
+  [data-theme='dark'] button:hover {
+    background: #303036;
+  }
+  [data-theme='dark'] #title {
+    background: #26262b;
+    color: #e4e4e8;
+  }
+  [data-theme='dark'] #title:focus {
+    outline-color: #6a6a74;
+  }
+  [data-theme='dark'] .modes {
+    background: #26262b;
+  }
+  [data-theme='dark'] .modes button {
+    background: transparent;
+  }
+  [data-theme='dark'] .modes .selected {
+    background: #e4e4e8;
+    color: #141417;
+  }
+  [data-theme='dark'] #export,
+  [data-theme='dark'] #theme {
+    background: #26262b;
+    border: 1px solid #36363d;
+  }
+  [data-theme='dark'] .book-page,
+  [data-theme='dark'] #surface:not(.paged) {
+    background-color: #1e1e22;
+    background-image:
+      linear-gradient(#2a2a30 1px, transparent 1px), linear-gradient(90deg, #2a2a30 1px, transparent 1px);
+    border-color: #2f2f36;
+    box-shadow: 0 4px 20px #00000060;
+  }
+  [data-theme='dark'] .block {
+    background: #1e1e22eb;
+  }
+  [data-theme='dark'] .block:hover {
+    border-color: #4a4a54;
+  }
+  [data-theme='dark'] .line-input,
+  [data-theme='dark'] .line-render {
+    color: #e8e8ec;
+  }
+  [data-theme='dark'] .book-object:hover .line-input::placeholder,
+  [data-theme='dark'] .line-wrap.editing .line-input::placeholder {
+    color: #6e6e77;
+  }
+  [data-theme='dark'] .book-object:hover,
+  [data-theme='dark'] .book-object:focus-within {
+    border-color: #4a4a54;
+  }
+  [data-theme='dark'] .book-object.object-selected,
+  [data-theme='dark'] .block.object-selected {
+    border-color: #9a9aa6;
+  }
+  [data-theme='dark'] .book-page:focus-within {
+    border-color: #45454d;
+  }
+  [data-theme='dark'] .slash-menu {
+    background: #232328;
+    border-color: #3a3a42;
+    box-shadow: 0 10px 30px #00000070;
+  }
+  [data-theme='dark'] .slash-menu button {
+    background: transparent;
+  }
+  [data-theme='dark'] .slash-menu button[aria-selected='true'] {
+    background: #33333a;
+    color: #fff;
+  }
+  [data-theme='dark'] .page-warning {
+    background: #2a2a30;
+    color: #d0d0d6;
+  }
+  [data-theme='dark'] dialog {
+    background: #1f1f23;
+    color: #e4e4e8;
+    border-color: #34343a;
+  }
+  [data-theme='dark'] dialog textarea,
+  [data-theme='dark'] dialog input,
+  [data-theme='dark'] dialog select {
+    background: #26262b;
+    color: #e4e4e8;
+    border-color: #3a3a42;
+  }
+  [data-theme='dark'] dialog p {
+    color: #9a9aa3;
+  }
+  [data-theme='dark'] #preview {
+    background: #26262b;
+  }
+  [data-theme='dark'] .primary {
+    background: #e4e4e8;
+    color: #141417;
+  }
+  [data-theme='dark'] .primary:hover {
+    background: #ffffff;
+  }
+}
+
+/* ---------- Ink colour + highlighter ---------- */
+[data-color='red'] {
+  --ink: var(--ink-red);
+}
+[data-color='blue'] {
+  --ink: var(--ink-blue);
+}
+[data-color='green'] {
+  --ink: var(--ink-green);
+}
+[data-color='orange'] {
+  --ink: var(--ink-orange);
+}
+[data-color='purple'] {
+  --ink: var(--ink-purple);
+}
+[data-color] .line-input,
+[data-color] .line-render {
+  color: var(--ink) !important;
+}
+
+/* ---------- PDF export (print) ---------- */
+@page {
+  size: 1280px 720px;
+  margin: 0;
+}
+@media print {
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  :root,
+  html,
+  body {
+    background: #fff !important;
+    height: auto;
+  }
+  body {
+    display: block;
+  }
+  .object-resize,
+  .page-warning,
+  .slash-menu,
+  dialog {
+    display: none !important;
+  }
+  main {
+    display: block;
+    height: auto;
+  }
+  #viewport {
+    overflow: visible;
+    padding: 0 !important;
+    background: none !important;
+  }
+  #surface {
+    zoom: 1 !important;
+    margin: 0 !important;
+  }
+  .book-page {
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+    break-after: page;
+    break-inside: avoid;
+    overflow: hidden;
+  }
+  .book-page:last-of-type {
+    break-after: auto;
+  }
+  .book-object {
+    border-color: transparent !important;
+  }
+  .object-body {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .line-input::placeholder {
+    color: transparent !important;
+  }
+}
+
+/* ---------- Board (same boxes as the book, on one large sheet) ---------- */
+#surface.board {
+  margin: 0;
+}
+.board-sheet {
+  margin: 0;
+}
+.board-sheet .object-body {
+  max-height: none;
+}
+.board-hint {
+  position: absolute;
+  top: 120px;
+  left: 0;
+  right: 0;
+  max-width: 900px;
+  text-align: center;
+  font-size: 14px;
+  color: #8a8a93;
+  pointer-events: none;
+}
+
+/* ---------- Clear dialog ---------- */
+#clearDialog {
+  width: 440px;
+}
+.clear-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+.danger {
+  background: #b3261e;
+  color: #fff;
+  border: 0;
+}
+.danger:hover {
+  background: #8f1d17;
+}
+#clear {
+  font-size: 12px;
+  background: white;
+  border: 1px solid #d9d9dd;
+}
+@media screen {
+  [data-theme='dark'] .danger {
+    background: #e5534b;
+    color: #141417;
+  }
+  [data-theme='dark'] .danger:hover {
+    background: #ff6b63;
+  }
+  [data-theme='dark'] #clear {
+    background: #26262b;
+    border: 1px solid #36363d;
+  }
+}
+
+/* ---------- Highlighter: clear marker band with an edge ---------- */
+:root {
+  --mark: #ffe27a;
+  --mark-edge: #e0b000;
+  --danger: #c0362c;
+  --danger-bg: #fdeceb;
+}
+@media screen {
+  :root[data-theme='dark'] {
+    --mark: #5b4a05;
+    --mark-edge: #d6ae1e;
+    --danger: #ff7b72;
+    --danger-bg: #3d1f1d;
+  }
+}
+.line-wrap.marked {
+  background: var(--mark);
+  box-shadow: inset 3px 0 0 var(--mark-edge);
+  border-radius: 4px;
+  padding-left: 9px;
+}
+
+/* ---------- Hand tool ---------- */
+#viewport.panning,
+#viewport.panning * {
+  cursor: grab !important;
+  user-select: none;
+}
+#viewport.grabbing,
+#viewport.grabbing * {
+  cursor: grabbing !important;
+}
+
+/* ---------- Multi-selection: outline only, no per-box toolbars ---------- */
+#surface .book-object.object-selected {
+  outline: 2px solid var(--select);
+  outline-offset: 2px;
+}
+#surface.multi-select .book-object .object-resize {
+  visibility: hidden !important;
+}
+#surface.multi-select .book-object.object-selected,
+#surface.multi-select .book-object.object-selected * {
+  cursor: move !important;
+}
+
+/* ---------- AI button, menu and busy state ---------- */
+@keyframes ai-pulse {
+  0%,
+  100% {
+    outline-color: transparent;
+  }
+  50% {
+    outline-color: var(--select);
+  }
+}
+.book-object.ai-busy {
+  outline: 2px dashed var(--select);
+  outline-offset: 3px;
+  animation: ai-pulse 1.4s ease-in-out infinite;
+}
+.book-object.ai-busy .object-body {
+  opacity: 0.5;
+}
+.book-object.ai-busy::after {
+  content: 'The AI is tidying up';
+  position: absolute;
+  right: 6px;
+  bottom: -24px;
+  font:
+    600 11px 'Geist',
+    sans-serif;
+  color: var(--select);
+}
+
+/* ---------- Mixed lines: text in DM Sans, formulas in a math serif ---------- */
+.book-line .line-render {
+  white-space: pre-wrap;
+}
+.line-render .seg-math {
+  font-style: normal;
+}
+.line-render .seg-math .fraction {
+  font-size: 0.8em;
+}
+
+/* ---------- Template menu ---------- */
+.slash-menu button {
+  display: flex !important;
+  align-items: baseline;
+  gap: 10px;
+}
+.slash-menu button b {
+  font-weight: 600;
+  min-width: 72px;
+}
+.slash-menu button span {
+  flex: 1;
+  opacity: 0.75;
+}
+
+/* ---------- Text styles ---------- */
+.st-b {
+  font-weight: 700;
+}
+.st-i {
+  font-style: italic;
+}
+.st-u {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+/* Only the line being written shows a hint; empty lines elsewhere stay clean */
+.line-wrap:not(.editing) .line-input::placeholder {
+  color: transparent !important;
+}
+
+/* ---------- Landscape pages (16:9) and calmer type ---------- */
+/* One page = one shared screen. Type is sized against the page, so it looks the same at any zoom. */
+#surface.paged {
+  width: var(--page-w, 1280px);
+}
+.book-page {
+  width: var(--page-w, 1280px);
+  height: var(--page-h, 720px);
+}
+#viewport {
+  scroll-snap-type: y proximity;
+}
+.book-line .line-input,
+.book-line.text .line-input,
+.book-line.math .line-input,
+.line-mirror {
+  font:
+    16px/1.5 'Geist',
+    sans-serif;
+  padding: 3px 0;
+}
+.book-line .line-render {
+  font:
+    16px/1.5 'Geist',
+    sans-serif;
+  padding: 3px 0;
+}
+.line-input::placeholder {
+  font-size: 12px;
+}
+.line-render .seg-math {
+  font-family: inherit;
+  font-size: 1em;
+}
+.line-render .seg-math .katex-display {
+  margin: 0;
+}
+
+/* ---------- Partial colour / highlighter / styles (inline marks) ---------- */
+:root {
+  --hl-yellow: #ffe27a;
+  --hl-green: #b9f0b0;
+  --hl-pink: #ffc4dd;
+  --hl-blue: #bfe0ff;
+}
+@media screen {
+  :root[data-theme='dark'] {
+    --hl-yellow: #6b5a0a;
+    --hl-green: #24522a;
+    --hl-pink: #6a2645;
+    --hl-blue: #1f4466;
+  }
+}
+.line-render .c-red,
+.line-mirror .c-red {
+  color: var(--ink-red);
+}
+.line-render .c-blue,
+.line-mirror .c-blue {
+  color: var(--ink-blue);
+}
+.line-render .c-green,
+.line-mirror .c-green {
+  color: var(--ink-green);
+}
+.line-render .c-orange,
+.line-mirror .c-orange {
+  color: var(--ink-orange);
+}
+.line-render .c-purple,
+.line-mirror .c-purple {
+  color: var(--ink-purple);
+}
+[data-color] .line-render .c-red {
+  color: var(--ink-red) !important;
+}
+[data-color] .line-render .c-blue {
+  color: var(--ink-blue) !important;
+}
+[data-color] .line-render .c-green {
+  color: var(--ink-green) !important;
+}
+[data-color] .line-render .c-orange {
+  color: var(--ink-orange) !important;
+}
+[data-color] .line-render .c-purple {
+  color: var(--ink-purple) !important;
+}
+.hl-yellow {
+  background: var(--hl-yellow);
+  border-radius: 3px;
+}
+.hl-green {
+  background: var(--hl-green);
+  border-radius: 3px;
+}
+.hl-pink {
+  background: var(--hl-pink);
+  border-radius: 3px;
+}
+.hl-blue {
+  background: var(--hl-blue);
+  border-radius: 3px;
+}
+.katex .st-b {
+  font-weight: 700;
+}
+.katex .st-u {
+  text-decoration: underline;
+}
+
+/* Rendered lines are selectable (drag across lines, then right-click); a click still starts editing. */
+.line-wrap:not(.editing):has(.line-render:not([hidden])) .line-input {
+  pointer-events: none;
+}
+.line-wrap:not(.editing) .line-render:not([hidden]) {
+  pointer-events: auto;
+  cursor: text;
+  user-select: text;
+}
+.line-render ::selection {
+  background: #3783c74d;
+}
+
+/* While editing a line that has marks: the textarea text is drawn by a mirror behind it,
+   so markers can be dimmed and coloured text shows its colour. */
+.line-mirror {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  pointer-events: none;
+  color: var(--fg);
+  overflow: hidden;
+}
+.line-mirror[hidden] {
+  display: none;
+}
+[data-color] .line-mirror {
+  color: var(--ink);
+}
+.line-wrap.mirrored .line-input {
+  color: transparent !important;
+  caret-color: var(--fg);
+}
+.line-mirror .mk {
+  opacity: 0.35;
+}
+.line-wrap.mirrored .line-input::selection {
+  color: transparent;
+}
+.line-wrap:not(.editing) .line-mirror {
+  display: none;
+}
+
+/* ---------- Right-click menu ---------- */
+.ctx-menu {
+  position: fixed;
+  z-index: 50;
+  padding: 6px;
+  background: var(--bar-bg);
+  border: 1px solid var(--bar-line);
+  box-shadow: 0 12px 32px #16161d30;
+  font:
+    500 12px 'Geist',
+    sans-serif;
+  color: var(--fg);
+}
+.ctx-menu[hidden] {
+  display: none;
+}
+.ctx-menu .ctx-row {
+  display: flex;
+  align-items: center;
+}
+.ctx-menu button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin: 0;
+  font: inherit;
+}
+.ctx-menu button:hover,
+.ctx-menu button:focus-visible {
+  background: var(--bar-hover);
+}
+.ctx-menu .ctx-swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--sw);
+  box-shadow: inset 0 0 0 1px #00000022;
+}
+.ctx-menu .ctx-swatch:hover {
+  background: var(--sw);
+  transform: scale(1.12);
+}
+.ctx-menu .ctx-hl {
+  width: 26px;
+  height: 20px;
+  padding: 0;
+  border-radius: 4px;
+  background: var(--sw);
+  box-shadow: inset 0 0 0 1px #00000022;
+}
+.ctx-menu .ctx-hl:hover {
+  background: var(--sw);
+  transform: scale(1.08);
+}
+.ctx-menu .ctx-style {
+  min-width: 30px;
+  font-size: 14px;
+}
+.ctx-menu .ctx-item {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  gap: 16px;
+}
+.ctx-menu .ctx-item:disabled {
+  opacity: 0.35;
+  cursor: default;
+  background: transparent;
+}
+.ctx-menu hr {
+  border: 0;
+  border-top: 1px solid var(--bar-line);
+  margin: 4px 2px;
+}
+.ctx-hl[data-hl='yellow'] {
+  --sw: var(--hl-yellow);
+}
+.ctx-hl[data-hl='green'] {
+  --sw: var(--hl-green);
+}
+.ctx-hl[data-hl='pink'] {
+  --sw: var(--hl-pink);
+}
+.ctx-hl[data-hl='blue'] {
+  --sw: var(--hl-blue);
+}
+
+/* ---------- Laser pointer ---------- */
+#laserCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 40;
+}
+#viewport.laser,
+#viewport.laser * {
+  cursor: none !important;
+  user-select: none;
+}
+
+/* ---------- Camera bubble ---------- */
+#camBubble {
+  position: fixed;
+  z-index: 45;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #111;
+  box-shadow:
+    0 10px 30px #00000045,
+    0 0 0 3px #ffffffcc;
+  cursor: grab;
+  touch-action: none;
+}
+#camBubble[hidden] {
+  display: none;
+}
+#camBubble.dragging {
+  cursor: grabbing;
+}
+#camBubble video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  display: block;
+  pointer-events: none;
+}
+#camBubble .cam-close,
+#camBubble .cam-resize {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: #000000a0;
+  color: #fff;
+  font-size: 13px;
+  line-height: 26px;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+#camBubble:hover .cam-close,
+#camBubble:hover .cam-resize {
+  opacity: 1;
+}
+#camBubble .cam-close {
+  top: 14%;
+  right: 14%;
+}
+#camBubble .cam-resize {
+  bottom: 12%;
+  right: 12%;
+  cursor: nwse-resize;
+}
+@media print {
+  #camBubble,
+  #laserCanvas,
+  .ctx-menu {
+    display: none !important;
+  }
+}
+/* KaTeX draws radicals and arrows as SVG; undo the image/graph sizing rule for them */
+.object-body .katex svg {
+  display: block;
+  width: 100%;
+  height: inherit;
+  max-height: none;
+}
+.ctx-menu .ctx-style.st-b {
+  font-weight: 800;
+}
+.ctx-menu .ctx-style.st-i {
+  font-style: italic;
+  font-family: Georgia, serif;
+}
+.ctx-menu .ctx-style.st-u {
+  text-decoration: underline;
+}
+
+/* ---------- Pen / stylus ---------- */
+.ink-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.ink-layer.pen {
+  z-index: 4;
+}
+.ink-hl {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+@media screen {
+  [data-theme='dark'] .ink-hl {
+    opacity: 0.7;
+  }
+}
+#viewport.pen-mode,
+#viewport.pen-mode * {
+  cursor: crosshair !important;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+#viewport.eraser-mode,
+#viewport.eraser-mode * {
+  cursor: cell !important;
+}
+.ink-shape {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ink-snapped {
+  animation: ink-snap 0.35s ease-out;
+}
+@keyframes ink-snap {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}

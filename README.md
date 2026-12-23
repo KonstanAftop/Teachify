@@ -1,36 +1,184 @@
-# Teachify — prototipe lokal
+<p align="center"><img src="app/favicon.svg" width="72" alt=""></p>
+<h1 align="center">Teachify</h1>
+<p align="center">Papan tulis matematika untuk guru dan tutor yang mengajar lewat share screen.<br>Cukup keyboard. Tidak perlu stylus.</p>
 
-Jalankan `python3 -m http.server 5173 --directory dist`, lalu buka http://localhost:5173.
+![Halaman Teachify berisi penyelesaian soal persamaan kuadrat, lengkap dengan grafik dan coretan pena](docs/gambar/halaman.png)
 
-- Buku grid menyusun blok berurutan; papan bebas mendukung drag blok dan zoom. Kanvas awal 3000 × 2400 dan bertambah ketika blok digeser ke tepi; belum infinite canvas penuh.
-- Mode buku: klik tulisan untuk edit langsung, Enter membuat langkah berikutnya, Shift+Enter membuat baris baru, dan perubahan tersimpan otomatis. Ketik `/` lalu pilih template dengan panah dan Enter. Backspace pada langkah kosong kembali ke langkah sebelumnya.
-- Mode papan bebas masih menggunakan dialog. Persamaan: `/linear`, `/kuadrat`, `/pecahan`, `/math`. Tab berpindah placeholder, Ctrl/Cmd+Enter menyimpan. Format sederhana: `x^2`, `(a)/(b)`, `sqrt(x)`; belum editor LaTeX lengkap.
-- Tempel gambar menggunakan Ctrl/Cmd+V atau tombol Gambar soal (maksimal 5 MB per gambar).
-- Grafik linear, kuadrat, sinus dengan koefisien; rentang sumbu tetap −8 sampai 8.
-- Bangun datar dan ruang berupa ilustrasi statis.
-- Catatan disimpan di localStorage. Simpan salinan mengunduh JSON; impor belum tersedia.
-- AI belum terhubung. Tidak ada backend atau publikasi hosting.
+Menulis pecahan, akar, atau integral dengan mouse itu merepotkan. Di Teachify, rumus diketik seperti biasa dan langsung tampil rapi seperti di buku pelajaran, tepat di depan siswa.
 
-Verifikasi: `node --check dist/app.js` lulus. Chrome: pengisian template linear menggunakan Tab, penambahan persamaan, dan penambahan grafik berhasil. Upload/paste gambar, drag, reload persistence, dan tampilan mobile belum diuji end-to-end.
+- **Gratis dan jalan di komputer sendiri.** Tanpa akun, tanpa langganan.
+- **Bisa tanpa internet** setelah terpasang. Hanya fitur AI yang butuh internet, dan itu opsional.
+- **Catatan jadi milikmu.** Semuanya tersimpan sebagai folder biasa di komputermu.
 
-Verifikasi editor langsung: Chrome berhasil menjalankan tiga langkah lanjutan hingga `x = 4` tanpa klik tambahan, serta `/pec` → Enter → isi pembilang → Tab → isi penyebut → Enter.
+**Isi halaman ini:** [Cara memasang](#cara-memasang) · [Pelajaran pertama](#pelajaran-pertama-dalam-2-menit) · [Fitur](#fitur) · [Pintasan](#pintasan-keyboard) · [Tanya jawab](#tanya-jawab)
 
-## Buku berhalaman
+## Cara memasang
 
-Mode buku sekarang memakai halaman 780 × 1050. Klik area kosong untuk membuat kotak pembahasan; Enter menambah langkah dalam kotak yang sama. Geser melalui pegangan di atas kotak, ubah lebar melalui sudut kanan bawah, dan gunakan pilihan halaman pada kotak untuk memindahkannya antarhalaman. Gambar memakai ukuran proporsional terhadap lebar kotak. Tombol Tambah halaman berada setelah halaman terakhir.
+Cukup sekali, sekitar 5 menit. Tidak perlu bisa coding.
 
-Catatan lama dimigrasikan tanpa menghapus isi. Halaman, posisi, dan ukuran disimpan lokal. Jika kotak mencapai batas halaman, tombol lanjut membuat kotak lanjutan; isi lama tidak dibagi otomatis. Kotak yang terlalu panjang tetap bisa digulir.
+### 1. Unduh Teachify
 
-Verifikasi Chrome: tambah halaman kedua, menulis dua langkah dalam satu kotak, drag posisi, resize lebar, serta refresh mempertahankan isi/posisi/ukuran. Alur paste gambar dan pemindahan antarhalaman belum diuji end-to-end pada versi ini.
+Di bagian atas halaman GitHub ini, klik tombol hijau **Code**, lalu **Download ZIP**. Setelah selesai, **ekstrak dulu** file ZIP-nya (di Windows: klik kanan, lalu **Extract All**). Simpan foldernya di tempat yang mudah dicari, misalnya di Documents.
 
-## Layout fokus
+### 2. Pasang Python
 
-Header atas dan toolbar mengambang dihapus; judul, mode, alat, zoom, ekspor, dan bantuan Pintasan ditempatkan di sidebar ringkas. Palet netral charcoal/abu-abu. Saat mengedit, hanya teks input yang tampil; setelah blur, notasi dirender. Petunjuk kosong disembunyikan hingga hover/fokus. Buku menyesuaikan zoom awal terhadap lebar ruang yang tersedia.
+Python adalah program gratis yang menjalankan Teachify. Unduh di [python.org/downloads](https://www.python.org/downloads/), lalu pasang seperti program lain.
 
-QA browser: layout baru, kontrol Pintasan buka/tutup, dan pergantian input pecahan ke hasil format tanpa pratinjau ganda telah diperiksa. Penilaian: ruang vertikal dan keterbacaan membaik; klik kertas masih mudah membuat kotak kosong tak sengaja, dan pengaturan posisi tetap manual. Belum merupakan pengujian usability dengan pengguna atau QA mobile lengkap.
+> **Windows:** di layar pertama pemasangan, centang **Add python.exe to PATH** sebelum menekan Install.
 
-## Interaksi objek
+Linux biasanya sudah punya Python, jadi langkah ini bisa dilewati.
 
-Buku: klik dua kali kertas membuat kotak, klik tulisan mengedit, Esc memilih kotak. Ctrl/Cmd+C dan V menyalin/menempel kotak terpilih, Delete/Backspace menghapusnya. Saat fokus di input, shortcut teks tetap native. Ctrl/Cmd+Z dan Shift+Z melakukan undo/redo papan di luar input (riwayat sesi, maksimal 80 perubahan; reset saat refresh). Kotak kosong dibuang saat fokus keluar; kotak berisi tidak dihapus. Posisi/lebar snap ke grid 24px saat drag selesai. Fokus tulisan terakhir dipulihkan setelah memasukkan gambar atau visualisasi. Tombol Duplikat/Edit/Hapus di papan bebas dihapus; double click teks membuka editor.
+### 3. Buka Teachify
 
-QA Chrome: salin/tempel kotak, Delete, undo, redo, dan pembersihan kotak kosong saat fokus keluar berhasil. Snap, pemulihan fokus setelah upload, dan shortcut objek mode papan bebas belum diuji end-to-end pada revisi ini.
+Buka folder Teachify, lalu klik dua kali file sesuai komputermu:
+
+| Komputer | File |
+|---|---|
+| Windows | `Start Teachify (Windows).bat` |
+| Mac | `Start Teachify (Mac).command` |
+| Linux | `Start Teachify (Linux).sh` |
+
+Teachify terbuka di browser. Ada juga jendela hitam berisi tulisan: **biarkan terbuka selama mengajar**, karena itulah yang menjalankan Teachify. Kalau sudah selesai, tutup saja jendelanya.
+
+Besok-besok cukup ulangi langkah 3.
+
+<details>
+<summary><b>Muncul peringatan keamanan?</b></summary>
+
+Wajar, karena file ini diunduh dari internet dan bukan dari toko aplikasi.
+
+- **Windows** ("Windows protected your PC"): klik **More info**, lalu **Run anyway**.
+- **Mac** ("cannot be opened"): buka **System Settings**, **Privacy & Security**, gulir ke bawah, lalu klik **Open Anyway**. Di macOS lama: klik kanan filenya, lalu **Open**.
+- **Linux**: kalau yang terbuka malah editor teks, klik kanan filenya lalu pilih **Run as a Program**.
+</details>
+
+<details>
+<summary><b>Lebih suka lewat terminal?</b></summary>
+
+```
+python3 serve.py
+```
+
+Lalu buka http://localhost:5173 di browser. Di Windows perintahnya `py serve.py`.
+</details>
+
+## Pelajaran pertama dalam 2 menit
+
+1. **Klik di mana saja** di kertas, lalu ketik: `Tentukan nilai dari`
+2. Untuk menulis rumus, **ketik garis miring `/`**, lalu rumusnya: `/2x + 3 = 11`
+3. Tekan **Enter** untuk pindah ke langkah berikutnya. Garis miringnya hilang dan rumusnya tampil rapi.
+4. Tekan **Esc** kalau sudah selesai menulis. Setelah itu tulisannya bisa digeser.
+5. Tekan **F** untuk mode mengajar: kertas memenuhi layar, siap dibagikan ke siswa.
+
+Tidak ada tombol simpan. Semua tersimpan otomatis.
+
+## Fitur
+
+### Rumus tanpa ribet
+
+Ketik `/` dan pilih bentuknya: pecahan, akar, limit, integral, sigma, matriks, dan lainnya. Isi kotak-kotaknya sambil menekan **Enter**.
+
+![Menu rumus yang muncul setelah mengetik garis miring](docs/gambar/menu-rumus.png)
+
+Atau ketik langsung. Hasilnya terlihat di bawah baris selama kamu mengetik.
+
+![Limit diketik sebagai teks biasa, dengan hasil rumusnya tampil di bawah](docs/gambar/menulis.png)
+
+| Yang diketik | Yang tampil |
+|---|---|
+| `/x^2 - 4x + 3 = 0` | $x^2 - 4x + 3 = 0$ |
+| `/(x + 1)/(2)` | $\frac{x+1}{2}$ |
+| `/sqrt(16) = 4` | $\sqrt{16} = 4$ |
+| `/lim(x->0) sin(x)/x` | $\lim_{x \to 0} \frac{\sin x}{x}$ |
+| `/int(0,1) x^2 dx` | $\int_0^1 x^2\,dx$ |
+
+Daftar lengkapnya ada di [panduan](docs/panduan.md#menulis-rumus). Kalau kamu biasa memakai LaTeX, itu juga bisa langsung ditempel.
+
+### PDF soal di samping catatan
+
+Jatuhkan file PDF ke jendela Teachify. Soal di kiri, pembahasan di kanan, dan garis tengahnya bisa digeser.
+
+![Lembar soal PDF di kiri dan catatan pembahasan di kanan](docs/gambar/pdf-soal.png)
+
+### Mode mengajar dan laser
+
+Tekan **F** supaya hanya kertas yang terlihat, dan **L** untuk laser. Tahan tombol mouse dan geser: jejaknya memudar sendiri, jadi catatan tetap bersih.
+
+![Mode mengajar layar penuh dengan laser merah menggarisbawahi jawaban](docs/gambar/mengajar.png)
+
+### Pena, stabilo, dan penghapus
+
+Tekan **P** untuk mencoret bebas dengan mouse, pen tablet, atau stylus. Gambar lingkaran atau garis lalu **tahan sebentar**, dan bentuknya otomatis jadi rapi.
+
+![Panel pena berisi pilihan warna, ukuran, stabilo, dan penghapus](docs/gambar/pena.png)
+
+### Grafik, bangun, dan gambar
+
+Tombol **+** menambahkan grafik fungsi (linear, kuadrat, sinus), bangun datar dan ruang, atau gambar. Tangkapan layar soal bisa langsung ditempel dengan **Ctrl+V**.
+
+### Kertas sesuai selera
+
+Kotak, titik, garis, atau polos. Putih atau jingga pasir. Mendatar atau tegak. Semuanya ada di tombol titik tiga.
+
+![Kertas jingga pasir berpola titik, dengan menu pilihan kertas terbuka](docs/gambar/kertas.png)
+
+### Satu catatan untuk tiap sesi
+
+Buat catatan baru untuk tiap murid atau pertemuan, lalu cari lagi kapan saja. Yang terhapus masih ada di **Trash**.
+
+![Daftar catatan di sisi kiri](docs/gambar/catatan.png)
+
+### Dan lainnya
+
+- **Simpan PDF** untuk dibagikan ke siswa setelah kelas.
+- **Kamera**: wajahmu tampil dalam bulatan kecil di atas kertas. Tidak direkam.
+- **Mode gelap** untuk mengajar malam hari.
+- **Papan bebas**: satu lembar luas tanpa halaman.
+- **Rapikan dengan AI** (opsional): merapikan notasi dan menambah penjelasan singkat. Perlu kunci API berbayar, lihat [cara memasangnya](docs/panduan.md#rapikan-dengan-ai).
+
+![Teachify dalam mode gelap](docs/gambar/gelap.png)
+
+## Pintasan keyboard
+
+Di Mac, ganti Ctrl dengan Cmd.
+
+| Tombol | Fungsi |
+|---|---|
+| `/` | Mulai menulis rumus |
+| Enter | Langkah berikutnya |
+| Esc | Selesai menulis, atau matikan alat |
+| F | Mode mengajar |
+| P, E, L | Pena, penghapus, laser |
+| Page Up, Page Down | Pindah halaman |
+| Ctrl+Z | Urungkan |
+| Ctrl+A, lalu Delete | Hapus semua baris tulisan. Ctrl+A dua kali: semua isi halaman |
+| Ctrl+B, Ctrl+I, Ctrl+U | Tebal, miring, garis bawah |
+| Ctrl+P | Simpan PDF |
+
+Selengkapnya ada di [panduan lengkap](docs/panduan.md).
+
+## Tanya jawab
+
+**Di mana catatan saya disimpan?**
+Di folder `Teachify` di dalam `Documents`. Satu catatan, satu folder. Untuk membuat cadangan, salin saja folder itu ke flashdisk atau Google Drive.
+
+**Apakah siswa perlu memasang Teachify?**
+Tidak. Siswa cukup melihat layarmu lewat Zoom, Google Meet, atau sejenisnya. Setelah kelas, kirimkan PDF-nya.
+
+**Halamannya tidak terbuka atau tidak bisa dimuat.**
+Pastikan jendela hitamnya masih terbuka. Kalau sudah tertutup, klik dua kali lagi file Start Teachify.
+
+**Bisa dipakai di HP atau tablet?**
+Teachify dibuat untuk laptop atau komputer, dan paling cocok dengan Chrome atau Edge.
+
+**Apakah data saya dikirim ke internet?**
+Tidak. Satu-satunya pengecualian adalah tombol AI: judul catatan dan tulisan yang kamu pilih dikirim ke penyedia AI, dan hanya saat kamu menekannya.
+
+**Bagaimana memperbarui Teachify?**
+Unduh ZIP terbaru dan ganti folder aplikasinya. Catatanmu aman karena disimpan di folder lain.
+
+## Untuk pengembang
+
+HTML, CSS, dan JavaScript biasa, ditambah server Python kecil tanpa dependensi dan tanpa proses build. Susunan kode dan cara menjalankan tes ada di [docs/pengembang.md](docs/pengembang.md).
+
+Teachify memakai [KaTeX](https://katex.org) (MIT), [PDF.js](https://mozilla.github.io/pdf.js/) (Apache 2.0), dan font [Geist](https://vercel.com/font) (OFL 1.1). Lisensinya masing-masing ada di `app/vendor`.

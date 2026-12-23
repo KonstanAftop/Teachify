@@ -1,0 +1,1472 @@
+/* The app shell (see shell.js), loaded after style.css: a bare rail and flat panels around a rounded sheet.
+   One blue (#3783c7 #236cae #1b5e9a #153e63 #072947): a glossy box for the active tool, flat for the selection
+   and graph curves. Text on the paper uses --paper-font, the same Computer Modern as the formulas. */
+:root {
+  --rail: 60px;
+  --gap: 12px;
+  --on: #14171f;
+  --on-fg: #fff;
+  --fg: #14171f;
+  --mute: #5b6374;
+  --accent: #236cae;
+  --select: #236cae;
+  --graph-curve: #236cae;
+  --gloss: linear-gradient(180deg, #3783c7, #236cae 52%, #1b5e9a);
+  --gloss-edge: inset 0 1px 0 #ffffff66, inset 0 0 0 1px #153e6340, 0 2px 6px #07294747;
+  --paper-font: KaTeX_Main, 'STIX Two Text', 'Times New Roman', serif;
+  --bar-bg: #fff;
+  --bar-line: #dde2eb;
+  --bar-hover: #283a5f17;
+  --picked: #fff;
+  --paper: #fff;
+  --paper-line: #e3e8f1;
+  --ground: #f4f5f7;
+  --edge: 0 0 0 1px #e3e6ec;
+  --panel-edge: var(--edge), 0 8px 24px #141e3c14;
+  --soft: #f1f3f6;
+  --paper-dot: #b4bdce;
+  --paper-edge: var(--edge);
+}
+@media screen {
+  :root[data-theme='dark'] {
+    --fg: #eef1f7;
+    --mute: #a0a8b8;
+    --select: #6aa9de;
+    --graph-curve: #6aa9de;
+    --bar-bg: #1d212a;
+    --bar-line: #3a4152;
+    --bar-hover: #ffffff17;
+    --picked: #4a5162;
+    --paper: #171a21;
+    --paper-line: #232833;
+    --ground: #0e1015;
+    --edge: 0 0 0 1px #2d3340;
+    --panel-edge: var(--edge), 0 8px 24px #00000059;
+    --soft: #ffffff12;
+    --paper-dot: #434c5e;
+  }
+  body,
+  [data-theme='dark'] body {
+    background: var(--ground);
+  }
+  #viewport,
+  [data-theme='dark'] #viewport {
+    background: none;
+  }
+  .flyout,
+  .pop,
+  #pager,
+  #selTools,
+  #slashMenu,
+  #mathPreview,
+  #pdfTools,
+  #ctxMenu,
+  #notesPanel {
+    background: var(--bar-bg);
+    border: 0;
+    box-shadow: var(--panel-edge);
+  }
+  #rail,
+  #pager {
+    background: none;
+    box-shadow: none;
+  }
+  #pager {
+    background: var(--bar-bg);
+  }
+}
+#rail button,
+.flyout button,
+.pop button,
+#pager button,
+#selTools button {
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  padding: 0;
+  margin: 0;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#rail button:hover,
+.flyout button:hover,
+.pop button:hover,
+#pager button:hover,
+#selTools button:hover {
+  background: var(--bar-hover);
+}
+#rail svg,
+.flyout svg,
+.pop svg,
+#pager svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+#rail button:focus-visible,
+.flyout button:focus-visible,
+.pop button:focus-visible,
+#pager button:focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: 1px;
+}
+
+#rail {
+  width: var(--rail);
+  flex: none;
+  box-sizing: border-box;
+  margin: var(--gap) 0 var(--gap) var(--gap);
+  padding: 8px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 20;
+}
+#rail button {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+  color: var(--mute);
+}
+#rail button:hover {
+  color: var(--fg);
+}
+.rail-gap {
+  flex: 1;
+}
+#rail button[aria-pressed='true'],
+#rail button[aria-expanded='true'],
+body:has(.line-wrap.editing) #addText {
+  background: var(--gloss);
+  box-shadow: var(--gloss-edge);
+  color: #fff;
+}
+
+.flyout,
+.pop,
+#pager,
+#selTools {
+  position: fixed;
+  z-index: 30;
+}
+.flyout[hidden],
+.pop[hidden],
+#pager[hidden],
+#selTools[hidden] {
+  display: none;
+}
+.flyout {
+  left: calc(var(--rail) + var(--gap) + 6px);
+  top: 64px;
+  width: 46px;
+  box-sizing: border-box;
+  padding: 5px 0;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-height: calc(100dvh - 72px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.flyout.wide:not([hidden]) {
+  width: 88px;
+  padding: 5px 4px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+  align-content: start;
+}
+.flyout.wide .panel-grip,
+.flyout.wide .panel-off,
+.flyout.wide hr {
+  grid-column: 1/-1;
+}
+.flyout.wide hr {
+  width: 64px;
+}
+.flyout button {
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+.flyout button[aria-pressed='true']:not(.dot) {
+  background: var(--bar-hover);
+  box-shadow: inset 0 0 0 1px var(--bar-line);
+}
+.flyout i {
+  display: block;
+  border-radius: 50%;
+  background: var(--fg);
+}
+.flyout hr {
+  width: 22px;
+  border: 0;
+  border-top: 1px solid var(--bar-line);
+  margin: 2px 0;
+}
+#laserColors {
+  top: 112px;
+  max-height: calc(100dvh - 120px);
+}
+.flyout .panel-grip {
+  height: 18px;
+  cursor: grab;
+  touch-action: none;
+}
+.flyout .panel-grip:active {
+  cursor: grabbing;
+}
+.flyout .panel-grip::before {
+  content: '';
+  width: 20px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--mute);
+  opacity: 0.5;
+}
+.flyout .panel-grip:hover::before {
+  opacity: 1;
+}
+.flyout .panel-off {
+  height: 32px;
+  color: var(--mute);
+}
+.flyout .panel-off svg {
+  width: 20px;
+  height: 20px;
+}
+#laserColors [data-ink=''] {
+  --sw: var(--fg);
+}
+#laserColors [data-ink='red'] {
+  --sw: var(--ink-red);
+}
+#laserColors [data-ink='blue'] {
+  --sw: var(--ink-blue);
+}
+#laserColors [data-ink='green'] {
+  --sw: var(--ink-green);
+}
+#laserColors [data-ink='orange'] {
+  --sw: var(--ink-orange);
+}
+#laserColors [data-ink='purple'] {
+  --sw: var(--ink-purple);
+}
+/* colour dots: a 22px dot inside a larger target */
+#laserColors [data-ink],
+.dot {
+  background: radial-gradient(circle, var(--sw) 10.5px, transparent 11.5px) !important;
+}
+#laserColors [data-ink] {
+  width: 36px;
+  height: 32px;
+}
+.flyout .dot {
+  height: 32px;
+}
+#laserColors [data-ink][aria-pressed='true'],
+.dot[aria-pressed='true'] {
+  background: radial-gradient(
+    circle,
+    var(--sw) 9.5px,
+    transparent 10.5px 12.5px,
+    var(--sw) 13.5px 14.5px,
+    transparent 15.5px
+  ) !important;
+}
+
+.pop {
+  left: calc(var(--rail) + var(--gap) + 8px);
+  min-width: 190px;
+  padding: 8px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pop > button {
+  height: 42px;
+  padding: 0 12px;
+  justify-content: flex-start;
+  gap: 12px;
+  font-weight: 500;
+  font-size: 14px;
+}
+#moreMenu > button {
+  height: 42px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+}
+:root #moreMenu > button {
+  border: 0;
+  color: var(--fg);
+}
+:root #moreMenu > button:not(:hover, [aria-pressed='true']) {
+  background: transparent;
+}
+:root #moreMenu > button:hover:not([aria-pressed='true']) {
+  background: var(--bar-hover);
+}
+:root #moreMenu > button[aria-pressed='true'],
+.pop > button[aria-pressed='true'] {
+  background: var(--gloss);
+  box-shadow: var(--gloss-edge);
+  color: #fff;
+}
+#moreMenu {
+  width: 248px;
+  gap: 6px;
+}
+#moreMenu > button + button {
+  margin-top: -4px;
+}
+.pop #title {
+  width: 100%;
+  height: 42px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--fg);
+  font:
+    600 17px 'Geist',
+    sans-serif;
+}
+.pop #title:hover,
+.pop #title:focus {
+  background: var(--bar-hover);
+}
+.pop .modes {
+  background: var(--bar-hover);
+  padding: 4px;
+  gap: 4px;
+  border-radius: 14px;
+}
+.pop .modes button {
+  flex: 1;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.pop .modes button:has(svg, i) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.pop .modes svg {
+  width: 20px;
+  height: 20px;
+}
+.board-mode #paper {
+  display: none;
+}
+.pop .modes .selected,
+[data-theme='dark'] .pop .modes .selected {
+  background: var(--picked);
+  color: var(--fg);
+  box-shadow: 0 1px 3px #141e3c33;
+}
+.pop .zoom-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pop .zoom-controls button {
+  width: 42px;
+  height: 40px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.pop #zoomLabel {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#viewport {
+  padding: var(--gap);
+  scroll-padding: var(--gap);
+}
+.book-page {
+  margin-bottom: 20px;
+}
+.book-page:last-child {
+  margin-bottom: 0;
+}
+
+#pager {
+  right: 28px;
+  bottom: 28px;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 16px;
+  z-index: 15;
+}
+#pager button {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+}
+#pager button:disabled {
+  opacity: 0.3;
+  cursor: default;
+  background: transparent;
+}
+#pageLabel {
+  min-width: 36px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+/* Box handle: beside the box, only while the box is hovered, written in or selected */
+.book-object .object-grip {
+  position: absolute;
+  left: -25px;
+  top: 4px;
+  width: 25px;
+  min-width: 0;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--fg);
+  font-size: 15px;
+  line-height: 28px;
+  opacity: 0.55;
+  visibility: hidden;
+}
+.book-object .object-grip:hover {
+  background: var(--bar-hover);
+  opacity: 1;
+}
+.book-object:hover .object-grip,
+.book-object:focus-within .object-grip,
+.book-object.object-selected .object-grip {
+  visibility: visible;
+}
+#surface .book-object:hover:not(.object-selected),
+#surface .book-object:focus-within:not(.object-selected) {
+  border-color: transparent;
+}
+/* while writing the caret is enough; the outline is for boxes selected with Esc / Shift+click */
+#surface:not(.multi-select) .book-object.object-selected:has(.editing) {
+  outline: 0;
+  border-color: transparent;
+}
+body:has(#selTools:not([hidden])) #surface:not(.multi-select) .object-selected {
+  outline: 0;
+  border-color: transparent;
+}
+.teach .page-warning {
+  display: none;
+}
+#surface.multi-select .object-grip,
+.pen-mode .object-grip,
+.laser .object-grip,
+.pen-mode .object-resize,
+.laser .object-resize {
+  visibility: hidden !important;
+}
+
+#selTools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 14px;
+  z-index: 35;
+}
+#selTools button {
+  width: 34px;
+  height: 34px;
+}
+.sel-mark i {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--hl-yellow);
+  box-shadow: inset 0 0 0 1px #00000022;
+}
+.sel-bold {
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.ctx-menu {
+  min-width: 0;
+  border-radius: 16px;
+}
+.ctx-menu .ctx-row {
+  padding: 3px 4px;
+  gap: 7px;
+}
+.ctx-menu .ctx-item {
+  height: 36px;
+  align-items: center;
+  font-size: 13px;
+  padding: 0 10px;
+}
+.ctx-menu .ctx-none {
+  background: transparent;
+  position: relative;
+  overflow: hidden;
+}
+.ctx-menu .ctx-none::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: 50%;
+  border-top: 1.5px solid var(--danger);
+  transform: rotate(-38deg);
+}
+.ctx-menu .ctx-danger {
+  color: var(--danger);
+}
+.ctx-menu .ctx-page {
+  margin: 2px 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--bar-hover);
+  color: var(--fg);
+  font:
+    500 13px 'Geist',
+    sans-serif;
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  max-width: min(560px, 80vw);
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--on);
+  color: var(--on-fg);
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.15s,
+    visibility 0.15s;
+  pointer-events: none;
+  z-index: 60;
+}
+#toast.show {
+  opacity: 1;
+  visibility: visible;
+}
+#toast.sticky {
+  background: var(--danger);
+}
+
+#visualSelect {
+  margin: 16px 0;
+}
+#visual h2,
+#clearDialog h2 {
+  margin: 0;
+}
+#coefficients label[hidden] {
+  display: none;
+}
+dialog {
+  border-radius: 22px;
+}
+dialog select,
+dialog input {
+  border: 1px solid var(--bar-line) !important;
+  border-radius: 12px !important;
+}
+.dialog-head button {
+  border: 0;
+  font-size: 18px;
+  background: var(--bar-hover);
+}
+.primary,
+[data-theme='dark'] .primary {
+  background: var(--gloss);
+  box-shadow: var(--gloss-edge);
+  color: #fff;
+}
+
+/* Teaching mode: the page fills the screen, chrome stays out of the way */
+/* the hover area reaches past the rail to the screen edge, so the rail never slides out from under
+   the mouse; it leaves after a short pause. */
+.teach #rail {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  transform: translateX(calc(8px - var(--rail) - var(--gap)));
+  opacity: 0;
+  transition:
+    transform 0.16s ease-out 0.3s,
+    opacity 0.16s ease-out 0.3s;
+  background: var(--bar-bg);
+  box-shadow: var(--panel-edge);
+  will-change: transform, opacity;
+}
+.teach #rail::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--gap));
+}
+/* while it slides in, the hover area already covers where the rail will be */
+.teach #rail:hover::before {
+  animation: rail-reach 0.16s ease-out;
+}
+@keyframes rail-reach {
+  from {
+    right: calc(-1 * var(--rail) - 2 * var(--gap));
+  }
+}
+.teach #rail:hover,
+.teach #rail:focus-within,
+.teach #rail:has([aria-expanded='true']) {
+  transform: none;
+  opacity: 1;
+  transition-delay: 0s;
+}
+/* in the right margin of the page: the left edge is where the rail slides in */
+.teach .flyout {
+  left: auto;
+  right: 4px;
+  top: 12px;
+}
+.teach #viewport {
+  padding: 0;
+  scroll-padding: 0;
+  scrollbar-width: none;
+  background: var(--teach-bg, #fff);
+}
+.teach .book-page:not(.board-sheet) {
+  border-color: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+body.teach #pager:not(:hover, :focus-within) {
+  background: none;
+  box-shadow: none;
+}
+.teach #pager {
+  right: 12px;
+  bottom: 8px;
+}
+.teach #pager button {
+  opacity: 0;
+}
+.teach #pager:hover button:not(:disabled),
+.teach #pager:focus-within button:not(:disabled) {
+  opacity: 1;
+}
+
+@media screen {
+  :root[data-theme='dark'] {
+    --on: #eef1f7;
+    --on-fg: #14171f;
+  }
+  .teach #viewport,
+  [data-theme='dark'] .teach #viewport {
+    background: var(--paper);
+  }
+  [data-theme='dark'] #toast.sticky {
+    color: #141417;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #toast,
+  .teach #rail {
+    transition: none;
+  }
+}
+@media print {
+  #notesPanel,
+  #rail,
+  .flyout,
+  .pop,
+  #pager,
+  #selTools,
+  #toast,
+  .object-grip {
+    display: none !important;
+  }
+  .teach #viewport {
+    background: none !important;
+  }
+}
+
+/* ---------- Writing on the squares: one row = one 24px square; 21px type fills it from top to tail ---------- */
+#surface .book-object {
+  padding: 0;
+  border: 0;
+}
+#surface .object-body {
+  padding: 4px;
+  margin: -4px;
+}
+/* text: no frame while writing or hovering; selected with Esc it can be dragged */
+#surface .text-object.object-selected:not(:has(.editing)),
+#surface .text-object.object-selected:not(:has(.editing)) * {
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+}
+#surface .text-object:focus {
+  outline-offset: 4px;
+}
+#surface .text-object:focus:not(.object-selected) {
+  outline: none;
+}
+.book-page {
+  cursor: text;
+}
+.pen-mode .book-page,
+.laser .book-page {
+  cursor: inherit;
+}
+#surface .book-line {
+  padding: 0;
+}
+#surface .book-line .line-input,
+#surface .line-mirror,
+#surface .book-line .line-render {
+  font: 21px/24px var(--paper-font);
+  padding: 0;
+  min-height: 24px;
+}
+#surface .line-input::placeholder {
+  font: 17px/24px var(--paper-font);
+}
+#surface .line-render {
+  position: relative;
+  box-sizing: border-box;
+}
+.line-render .seg-math .katex {
+  font-size: 1.08em;
+  line-height: 1;
+}
+.line-render .seg-math .katex .base {
+  margin: 0;
+}
+#surface .line-wrap.marked {
+  margin-left: -9px;
+}
+.book-page,
+.board-sheet {
+  background-image:
+    linear-gradient(var(--paper-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
+}
+
+#surface .line-input {
+  overflow: hidden;
+  max-height: none;
+}
+
+/* ---------- Formula menu + live preview ---------- */
+#slashMenu:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+#slashMenu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 368px;
+  box-sizing: border-box;
+  padding: 8px;
+  max-height: min(280px, 50vh);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  z-index: 40;
+  border-radius: 20px;
+}
+#slashMenu[hidden],
+#mathPreview[hidden] {
+  display: none;
+}
+#slashMenu button {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0;
+  height: 80px;
+  padding: 4px 2px 8px;
+  border-radius: 13px;
+  color: var(--mute);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+}
+#slashMenu button.wide {
+  grid-column: span 2;
+}
+#slashMenu button[aria-selected='true'],
+#slashMenu button:hover {
+  background: var(--bar-hover);
+}
+#slashMenu span {
+  flex: none;
+  opacity: 1;
+}
+#slashMenu .tpl {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  color: var(--fg);
+}
+#slashMenu .tpl .katex {
+  font-size: 16px;
+}
+#slashMenu .tpl .mfrac,
+#slashMenu .tpl .mtable {
+  font-size: 0.92em;
+}
+#mathPreview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 38;
+  max-width: 70vw;
+  padding: 8px 14px;
+  border-radius: 16px;
+  color: var(--fg);
+  font: 20px/1.5 var(--paper-font);
+  white-space: pre-wrap;
+  pointer-events: none;
+}
+#mathPreview .ph-on {
+  color: var(--select);
+}
+
+/* ---------- PDF beside the notes ---------- */
+#pdfPane {
+  position: relative;
+  flex: 0 0 auto;
+  margin: var(--gap) 0 var(--gap) var(--gap);
+  border-radius: 16px;
+  background: var(--pdf-bg, #fff);
+  box-shadow: var(--paper-edge);
+  overflow: hidden;
+}
+#pdfPane[hidden],
+#splitter[hidden] {
+  display: none;
+}
+#pdfView {
+  height: 100%;
+  overflow: auto;
+  outline: none;
+  cursor: grab;
+  touch-action: pan-x pan-y;
+}
+#pdfView:active {
+  cursor: grabbing;
+}
+#pdfView.laser {
+  cursor: none;
+}
+#pdfPages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  width: max-content;
+  min-width: 100%;
+  box-sizing: border-box;
+  align-items: center;
+}
+.pdf-page {
+  background: #fff;
+  box-shadow: 0 5px 0 -4px #141e3c24;
+  flex: none;
+}
+.pdf-page canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#pdfTools {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 16px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+#pdfPane:hover #pdfTools,
+#pdfTools:focus-within {
+  opacity: 1;
+}
+#pdfTools button {
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+#pdfTools button:hover {
+  background: var(--bar-hover);
+}
+#pdfTools svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#pdfFit {
+  min-width: 50px !important;
+}
+#pdfPage {
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--fg);
+}
+#splitter {
+  flex: 0 0 14px;
+  margin-right: calc(-1 * var(--gap));
+  z-index: 2;
+  cursor: col-resize;
+  touch-action: none;
+  display: grid;
+  place-items: center;
+  outline: none;
+  box-sizing: border-box;
+}
+#splitter::before {
+  content: '';
+  width: 5px;
+  height: 48px;
+  border-radius: 3px;
+  background: var(--mute);
+  opacity: 0.55;
+}
+#splitter:hover::before,
+#splitter:focus-visible::before,
+#splitter.dragging::before {
+  opacity: 1;
+  background: var(--select);
+}
+body.splitting {
+  cursor: col-resize;
+  user-select: none;
+}
+body.splitting #pdfView,
+body.splitting main {
+  pointer-events: none;
+}
+@media screen {
+  [data-theme] .book-page {
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--paper-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
+  }
+  :root[data-theme='dark'] {
+    --pdf-bg: #1a1e27;
+  }
+}
+@media print {
+  #pdfPane,
+  #splitter,
+  #slashMenu,
+  #mathPreview {
+    display: none !important;
+  }
+  .book-page {
+    background-image: none !important;
+  }
+}
+
+/* ---------- The book shows one page; the others keep their layout for measuring and printing ---------- */
+@media screen {
+  #viewport {
+    display: grid;
+    scroll-snap-type: none;
+  }
+  #surface.paged {
+    position: relative;
+    margin: auto;
+  }
+  #surface.board {
+    margin: 0;
+  }
+  .book-page:not(.board-sheet) {
+    margin: 0;
+    border: 0;
+    border-radius: 16px;
+    box-shadow: var(--paper-edge);
+  }
+  .book-page:not(.current) {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .book-page:not(.current),
+  .book-page:not(.current) * {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
+#toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#toast:has(#toastUndo:not([hidden])) {
+  padding: 6px 6px 6px 16px;
+}
+#toast.show:has(#toastUndo:not([hidden])) {
+  pointer-events: auto;
+}
+#toast button {
+  border: 0;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--on-fg) 16%, transparent);
+  color: inherit;
+  font-weight: 600;
+}
+#toast button:hover {
+  background: color-mix(in srgb, var(--on-fg) 28%, transparent);
+}
+#toast button[hidden] {
+  display: none;
+}
+
+/* ---------- Print: long boxes (print.js) ---------- */
+@media print {
+  .book-object .object-body.print-cut {
+    height: var(--cut) !important;
+    overflow: hidden !important;
+    box-sizing: border-box;
+  }
+  .object-body.print-fit img,
+  .object-body.print-fit svg {
+    max-height: var(--fit);
+    width: auto;
+    max-width: 100%;
+  }
+  .print-view {
+    overflow: hidden;
+  }
+}
+@media screen {
+  .print-extra {
+    display: none;
+  }
+}
+
+/* ---------- Paper pattern and colour ---------- */
+body[data-tint='sand'] {
+  --paper: #fbefe0;
+  --paper-line: #efddc5;
+  --paper-dot: #d6b88f;
+}
+@media screen {
+  [data-theme='dark'] body[data-tint='sand'] {
+    --paper: #241e18;
+    --paper-line: #362c22;
+    --paper-dot: #5c4b3a;
+  }
+}
+body[data-pattern='dots'] .book-page {
+  background-image: radial-gradient(circle, var(--paper-dot) 1.3px, transparent 1.8px);
+  background-size: 24px 24px;
+  background-position: -12px -12px;
+}
+body[data-pattern='lines'] .book-page {
+  background-image: linear-gradient(var(--paper-line) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+body[data-pattern='plain'] .book-page {
+  background-image: none;
+}
+#pattern [data-value='dots'] svg {
+  stroke-width: 2.6;
+}
+#tint i {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px #c5ccd8;
+}
+#tint [data-value='sand'] i {
+  background: #f6dcb9;
+  box-shadow: 0 0 0 1px #dcbf98;
+}
+
+/* ---------- Notes ---------- */
+#rail hr {
+  width: 28px;
+  margin: 4px auto;
+  border: 0;
+  border-top: 1px solid var(--bar-line);
+  flex: none;
+}
+#notesPanel {
+  position: fixed;
+  z-index: 30;
+  left: calc(var(--rail) + var(--gap) + 12px);
+  top: var(--gap);
+  bottom: var(--gap);
+  width: 352px;
+  max-width: calc(100vw - var(--rail) - 40px);
+  box-sizing: border-box;
+  padding: 10px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--fg);
+}
+#notesPanel[hidden],
+#notesPanel [hidden] {
+  display: none;
+}
+#notesPanel svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+#notesPanel button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#notesPanel button:focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: -2px;
+}
+.note-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.note-head label {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--mute);
+}
+.note-head label svg {
+  width: 18px;
+  height: 18px;
+}
+#noteSearch {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--fg);
+  font:
+    500 15px 'Geist',
+    sans-serif;
+}
+#noteSearch::placeholder {
+  color: var(--mute);
+  opacity: 1;
+}
+#notesPanel #newNote {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--select);
+}
+#notesPanel #newNote:hover,
+#notesPanel .note-more:hover,
+#notesPanel #noteTrash:hover {
+  background: var(--soft);
+}
+#noteList {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#noteList p {
+  margin: 32px 12px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--mute);
+}
+.note-row {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+}
+.note-row:hover,
+.note-row.current,
+.note-row.on {
+  background: var(--soft);
+}
+#notesPanel .note-open {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 0 9px 12px;
+  border-radius: 10px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  text-align: left;
+  opacity: 1;
+}
+.note-open b {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.note-open span {
+  font-size: 13px;
+  line-height: 17px;
+  font-weight: 400;
+  color: var(--mute);
+}
+#notesPanel .note-open:disabled {
+  cursor: default;
+}
+#notesPanel .note-more {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+  opacity: 0;
+}
+.note-row:hover .note-more,
+.note-row:focus-within .note-more,
+.note-row.on .note-more,
+.note-row.current .note-more {
+  opacity: 1 !important;
+}
+@media (hover: none) {
+  #notesPanel .note-more {
+    opacity: 1;
+  }
+}
+.note-name {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 6px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--select);
+  border-radius: 10px;
+  outline: 0;
+  background: var(--bar-bg);
+  color: var(--fg);
+  font:
+    600 15px 'Geist',
+    sans-serif;
+}
+.note-menu {
+  position: absolute;
+  z-index: 2;
+  right: 8px;
+  top: 52px;
+  width: 176px;
+  padding: 6px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: var(--bar-bg);
+  box-shadow: var(--panel-edge);
+}
+.note-menu.up {
+  top: auto;
+  bottom: 52px;
+}
+#notesPanel .note-menu button {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 10px;
+  justify-content: flex-start;
+  gap: 12px;
+  color: var(--fg);
+  font:
+    500 14px 'Geist',
+    sans-serif;
+}
+#notesPanel .note-menu button:hover {
+  background: var(--soft);
+}
+#notesPanel .note-menu .danger {
+  color: var(--danger);
+}
+.note-menu svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+#notesPanel #noteTrash {
+  height: 44px;
+  flex: none;
+  padding: 0 12px;
+  border-radius: 12px;
+  justify-content: flex-start;
+  gap: 12px;
+  font:
+    500 14px 'Geist',
+    sans-serif;
+}
+#notesPanel #noteTrash[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--fg);
+}
+
+/* ---------- Opening screen ---------- */
+#splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: var(--ground);
+  pointer-events: none;
+  animation: splash-out 0.4s 6s forwards;
+} /* leaves by itself even if a script fails */
+#splash.done {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  animation: none;
+}
+#splash svg {
+  width: 120px;
+  height: 72px;
+  fill: none;
+  stroke-linecap: round;
+  overflow: visible;
+}
+#splash path {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+  animation: splash-draw 0.9s cubic-bezier(0.6, 0, 0.2, 1) backwards;
+}
+#splash .axis {
+  stroke: var(--paper-dot);
+  stroke-width: 1;
+}
+#splash .curve {
+  stroke: var(--select);
+  stroke-width: 2.5;
+  animation-delay: 0.15s;
+}
+#splash b {
+  font: 400 30px/36px var(--paper-font);
+  color: var(--fg);
+  animation: splash-in 0.6s 0.55s ease-out backwards;
+}
+@keyframes splash-draw {
+  from {
+    stroke-dashoffset: 1.02;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+}
+@keyframes splash-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #splash path,
+  #splash b {
+    animation: none;
+  }
+  #splash.done {
+    transition: none;
+  }
+}
+@media print {
+  #splash {
+    display: none;
+  }
+}

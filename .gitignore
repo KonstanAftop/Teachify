@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+
+# secrets
+.env
+.env.*
+
+# system files
+.DS_Store
+Thumbs.db
+desktop.ini

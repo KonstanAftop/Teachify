@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Teachify</title>
+    <meta name="description" content="A math notebook for teaching over screen share." />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon.png" sizes="64x64" type="image/png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="preload" href="vendor/katex/fonts/KaTeX_Main-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+    <link rel="stylesheet" href="vendor/geist/geist.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/shell.css" />
+    <script>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('teachify-theme') ||
+          (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch {
+        document.documentElement.dataset.theme = 'light';
+      }
+    </script>
+  </head>
+  <body>
+    <div id="splash" role="status" aria-label="Opening Teachify">
+      <svg aria-hidden="true" viewBox="0 0 120 72">
+        <path class="axis" pathLength="1" d="M4 60H116" />
+        <path class="curve" pathLength="1" d="M18 6Q60 114 102 6" />
+      </svg>
+      <b aria-hidden="true">Teachify</b>
+    </div>
+    <script src="js/splash.js"></script>
+    <nav id="rail" aria-label="Tools">
+      <button
+        type="button"
+        id="notes"
+        aria-label="Notes"
+        title="Notes"
+        aria-expanded="false"
+        aria-controls="notesPanel"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M8 4h9a2 2 0 0 1 2 2v11" />
+          <rect x="4" y="7" width="12" height="14" rx="2" />
+          <path d="M7.500 12h5M7.500 16h3" />
+        </svg>
+      </button>
+      <hr />
+      <button type="button" id="addText" aria-label="Write" title="Write">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6" /></svg>
+      </button>
+      <button type="button" id="pen" aria-label="Pen (P)" title="Pen (P)" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M4 20l1-4L16 5l3 3L8 19z" />
+          <path d="M14 7l3 3" />
+        </svg>
+      </button>
+      <button type="button" id="laser" aria-label="Laser (L)" title="Laser (L)" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        id="insert"
+        aria-label="Insert"
+        title="Insert"
+        aria-expanded="false"
+        aria-controls="insertMenu"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+      </button>
+      <button type="button" id="problem" aria-label="Problem PDF" title="Problem PDF" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M12 4v16M6 9h3M6 13h3" />
+        </svg>
+      </button>
+      <span class="rail-gap"></span>
+      <button type="button" id="teach" aria-label="Teaching mode (F)" title="Teaching mode (F)" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+      </button>
+      <button type="button" id="more" aria-label="More" title="More" aria-expanded="false" aria-controls="moreMenu">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <circle cx="5" cy="12" r="1" />
+          <circle cx="12" cy="12" r="1" />
+          <circle cx="19" cy="12" r="1" />
+        </svg>
+      </button>
+    </nav>
+    <section id="notesPanel" aria-label="Notes" hidden>
+      <div class="note-head">
+        <label>
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="6.500" />
+            <path d="M16 16l4 4" />
+          </svg>
+          <input type="search" id="noteSearch" aria-label="Search notes" placeholder="Search" />
+        </label>
+        <button type="button" id="newNote" aria-label="New note" title="New note">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
+      </div>
+      <div id="noteList"></div>
+      <button type="button" id="noteTrash" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" /></svg>
+        <span>Trash</span>
+      </button>
+    </section>
+    <div id="penPanel" class="flyout" role="group" aria-label="Pen options" hidden></div>
+    <div id="laserColors" class="flyout" role="group" aria-label="Laser colour" hidden></div>
+    <div id="insertMenu" class="pop" hidden>
+      <button type="button" id="addImage">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <rect x="4" y="5" width="16" height="14" rx="2" />
+          <path d="M4 16l5-5 4 4 2-2 5 5" />
+        </svg>
+        <span>Picture</span>
+      </button>
+      <button type="button" id="addGraph">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M4 4v16h16" />
+          <path d="M7 15c3-12 7-12 11 0" />
+        </svg>
+        <span>Graph</span>
+      </button>
+      <button type="button" id="addShape">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4l8 15H4z" /></svg>
+        <span>Shape</span>
+      </button>
+    </div>
+    <div id="moreMenu" class="pop" hidden>
+      <input id="title" aria-label="Title" value="Untitled" />
+      <div class="modes">
+        <button type="button" id="book" class="selected">Book</button>
+        <button type="button" id="board">Board</button>
+      </div>
+      <div class="modes" id="paper" role="group" aria-label="Paper">
+        <button type="button" id="paperWide" aria-label="Landscape paper" title="Landscape paper">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1.5" /></svg>
+        </button>
+        <button type="button" id="paperTall" aria-label="Portrait paper" title="Portrait paper">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="1.5" /></svg>
+        </button>
+      </div>
+      <div class="modes" id="pattern" role="group" aria-label="Paper pattern">
+        <button type="button" data-value="grid" aria-label="Squares" title="Squares">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9.500h16M4 14.500h16M9.500 4v16M14.500 4v16" /></svg>
+        </button>
+        <button type="button" data-value="dots" aria-label="Dots" title="Dots">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M7 7h.01M12 7h.01M17 7h.01M7 12h.01M12 12h.01M17 12h.01M7 17h.01M12 17h.01M17 17h.01" />
+          </svg>
+        </button>
+        <button type="button" data-value="lines" aria-label="Lines" title="Lines">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        <button type="button" data-value="plain" aria-label="Plain" title="Plain">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="1.500" /></svg>
+        </button>
+      </div>
+      <div class="modes" id="tint" role="group" aria-label="Paper colour">
+        <button type="button" data-value="white" aria-label="White" title="White"><i></i></button>
+        <button type="button" data-value="sand" aria-label="Sand" title="Sand"><i></i></button>
+      </div>
+      <div class="zoom-controls">
+        <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+        <button type="button" id="zoomLabel">100%</button>
+        <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+      </div>
+      <button type="button" id="camera" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <rect x="3" y="7" width="12" height="10" rx="2" />
+          <path d="M15 11l6-3v8l-6-3" />
+        </svg>
+        <span>Camera</span>
+      </button>
+      <button type="button" id="theme">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z" /></svg>
+        <span>Dark mode</span>
+      </button>
+      <button type="button" id="export">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg>
+        <span>Save PDF</span>
+      </button>
+      <button type="button" id="clear">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" /></svg>
+        <span>Clear</span>
+      </button>
+    </div>
+    <section id="pdfPane" aria-label="Problem PDF" hidden>
+      <div id="pdfView" tabindex="0"><div id="pdfPages"></div></div>
+      <div id="pdfTools" role="group" aria-label="PDF view">
+        <span id="pdfPage"></span>
+        <button type="button" id="pdfOut" aria-label="Zoom out PDF" title="Zoom out PDF">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14" /></svg>
+        </button>
+        <button type="button" id="pdfFit" title="Fit to panel">100%</button>
+        <button type="button" id="pdfIn" aria-label="Zoom in PDF" title="Zoom in PDF">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
+        <button type="button" id="pdfOpen" aria-label="Change PDF" title="Change PDF">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z" /></svg>
+        </button>
+        <button type="button" id="pdfClose" aria-label="Close panel" title="Close panel">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+    </section>
+    <div
+      id="splitter"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="PDF panel width"
+      tabindex="0"
+      title="Drag, or double-click to split evenly"
+      hidden
+    ></div>
+    <main>
+      <section id="viewport"><div id="surface"></div></section>
+    </main>
+    <div id="pager" role="group" aria-label="Page">
+      <button type="button" id="prevPage" aria-label="Previous page" title="Previous page">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 14l6-6 6 6" /></svg>
+      </button>
+      <span id="pageLabel" aria-live="polite"></span>
+      <button type="button" id="nextPage"></button>
+    </div>
+    <div id="selTools" role="toolbar" aria-label="Text format" hidden></div>
+    <span id="status" hidden></span>
+    <div id="toast">
+      <span id="toastText" role="status"></span>
+      <button type="button" id="toastUndo" title="Undo (Ctrl+Z)" hidden>Undo</button>
+    </div>
+    <dialog id="clearDialog">
+      <div class="dialog-head">
+        <h2 id="clearTitle">Clear</h2>
+        <button type="button" class="clear-close" aria-label="Close">×</button>
+      </div>
+      <p id="clearInfo"></p>
+      <div class="clear-actions">
+        <button type="button" id="clearPage" class="danger"></button>
+        <button type="button" id="clearAll" class="danger"></button>
+        <button type="button" class="clear-close">Cancel</button>
+      </div>
+    </dialog>
+    <div id="slashMenu" class="slash-menu" role="listbox" aria-label="Formulas" hidden></div>
+    <div id="mathPreview" aria-hidden="true" hidden></div>
+    <input hidden id="pdfFile" type="file" accept="application/pdf,.pdf" />
+    <input hidden id="imageFile" type="file" accept="image/*" />
+
+    <dialog id="visual">
+      <form method="dialog">
+        <div class="dialog-head">
+          <h2 id="visualTitle">Visual</h2>
+          <button value="cancel" aria-label="Close">×</button>
+        </div>
+        <select id="visualSelect" aria-label="Type"></select>
+        <div id="coefficients">
+          <label>
+            a
+            <input id="a" type="number" value="1" step="0.5" />
+          </label>
+          <label>
+            b
+            <input id="b" type="number" value="0" step="0.5" />
+          </label>
+          <label>
+            c
+            <input id="c" type="number" value="0" step="0.5" />
+          </label>
+        </div>
+        <button class="primary" id="saveVisual">Add</button>
+      </form>
+    </dialog>
+    <canvas id="laserCanvas" aria-hidden="true"></canvas>
+    <div id="camBubble" hidden>
+      <video id="camVideo" autoplay muted playsinline></video>
+      <button type="button" class="cam-close" aria-label="Turn off camera" title="Turn off camera">×</button>
+      <button type="button" class="cam-resize" aria-label="Resize" title="Resize">↘</button>
+    </div>
+    <div class="ctx-menu" id="ctxMenu" role="menu" hidden></div>
+    <script src="vendor/katex/katex.min.js"></script>
+    <script src="js/selection.js"></script>
+    <script src="js/math.js"></script>
+    <script src="js/inline-marks.js"></script>
+    <script src="js/pages.js"></script>
+    <script src="js/auto-width.js"></script>
+    <script src="js/boxes.js"></script>
+    <script src="js/images.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/line-editor.js"></script>
+    <script src="js/figures.js"></script>
+    <script src="js/start.js"></script>
+    <script src="js/text-format.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/clear.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/ai.js"></script>
+    <script src="js/context-menu.js"></script>
+    <script src="js/tool-panels.js"></script>
+    <script src="js/laser.js"></script>
+    <script src="js/camera.js"></script>
+    <script src="js/pen-strokes.js"></script>
+    <script src="js/pen-shapes.js"></script>
+    <script src="js/pen.js"></script>
+    <script src="js/shell.js"></script>
+    <script src="js/problem-pdf.js"></script>
+    <script src="js/tabs.js"></script>
+    <script src="js/pdf-export.js"></script>
+    <script src="js/notes.js"></script>
+    <script src="js/startup.js"></script>
+  </body>
+</html>
