@@ -181,4 +181,8 @@ Unduh ZIP terbaru dan ganti folder aplikasinya. Catatanmu aman karena disimpan d
 
 HTML, CSS, dan JavaScript biasa, ditambah server Python kecil tanpa dependensi dan tanpa proses build. Susunan kode dan cara menjalankan tes ada di [docs/pengembang.md](docs/pengembang.md).
 
+## Lisensi
+
+Teachify berlisensi [MIT](LICENSE): bebas dipakai, diubah, dan dibagikan, asalkan keterangan lisensinya tetap disertakan.
+
 Teachify memakai [KaTeX](https://katex.org) (MIT), [PDF.js](https://mozilla.github.io/pdf.js/) (Apache 2.0), dan font [Geist](https://vercel.com/font) (OFL 1.1). Lisensinya masing-masing ada di `app/vendor`.
