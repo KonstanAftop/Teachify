@@ -95,6 +95,11 @@ function inkLayer(sheet, kind) {
   svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', 'ink-layer ' + kind);
   svg.setAttribute('aria-hidden', 'true');
+  if (sheet.dataset.i) {
+    // a page of the PDF: strokes are in PDF points and scale with the page
+    const { w, h } = problem.sizes[sheet.dataset.i];
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  }
   // highlighter goes under the boxes (text stays crisp), pen ink on top
   if (kind === 'hl') sheet.prepend(svg);
   else sheet.append(svg);

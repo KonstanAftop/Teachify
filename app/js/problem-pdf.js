@@ -102,7 +102,7 @@ const pdfSeen = new IntersectionObserver(
         e.target.task?.cancel();
         e.target.task = null;
         e.target.drawn = 0;
-        e.target.replaceChildren();
+        e.target.querySelector('canvas')?.remove(); // pen strokes stay
       }
     }
   },
@@ -122,6 +122,8 @@ function buildPdfPages() {
   );
   sizePdfPages();
   for (const d of pdfPages.children) pdfSeen.observe(d);
+  paintedPdfInk = undefined;
+  renderPdfInk();
 }
 
 // scale 1 = as wide as the panel, so moving the divider keeps the page fitted
@@ -161,7 +163,9 @@ async function drawPdfPage(i) {
     canvas.height = Math.round(viewport.height);
     const task = (d.task = page.render({ canvasContext: canvas.getContext('2d'), viewport }));
     await task.promise;
-    if (d.drawn === k) d.replaceChildren(canvas); // the old drawing stays, stretched, until this one is ready
+    if (d.drawn !== k) return;
+    d.querySelector('canvas')?.remove(); // the old drawing stayed, stretched, until this one was ready
+    d.prepend(canvas);
   } catch (err) {
     if (err?.name !== 'RenderingCancelledException' && d.drawn === k) d.drawn = 0;
   }
@@ -178,10 +182,13 @@ function readPdfPosition() {
   problem.at = Math.max(0, (top - d.offsetTop) / d.offsetHeight);
   showPdfPageNumber();
 }
-function showPdfPageNumber() {
+function pdfPageInView() {
   const mid = pdfView.scrollTop + pdfView.clientHeight / 2;
   const i = [...pdfPages.children].findIndex(d => d.offsetTop + d.offsetHeight > mid);
-  $('pdfPage').textContent = (i < 0 ? problem.sizes.length : i + 1) + '/' + problem.sizes.length;
+  return i < 0 ? problem.sizes.length - 1 : i;
+}
+function showPdfPageNumber() {
+  $('pdfPage').textContent = pdfPageInView() + 1 + '/' + problem.sizes.length;
 }
 function restorePdfPosition() {
   const d = pdfPages.children[problem.page];
@@ -233,7 +240,7 @@ pdfPane.addEventListener(
   { passive: false },
 );
 
-// Drag to move (the laser takes over the pointer while it is on).
+// Drag to move (the laser and the pen take over the pointer while they are on).
 pdfView.addEventListener('pointerdown', e => {
   if (
     e.pointerType === 'touch' ||
@@ -311,6 +318,7 @@ function showProblem(on) {
   fitNotes();
   goToPage(page);
   saveSoalPrefs();
+  if (pen.tool) renderPenPanel(); // its button to clear the PDF
 }
 $('problem').onclick = () => {
   if (problem.open) showProblem(false);

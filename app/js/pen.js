@@ -1,4 +1,4 @@
-// Stylus / pen: freehand ink on book pages and the board. Strokes are part of the notes
+// Stylus / pen: freehand ink on book pages, the board and the problem PDF (pdf-ink.js). Strokes are part of the notes
 // (saved, undoable, printed to PDF). Book and board keep separate ink, like their boxes.
 // P (outside typing) or the sidebar button toggles it; E switches to the eraser; Esc turns it off.
 // A stylus's eraser end always erases. While the pen is on, clicks don't edit boxes and
@@ -12,7 +12,8 @@ const PEN_SIZES = [
   ['mid', 'Medium', 4],
   ['thick', 'Thick', 8],
 ];
-const HL_SIZE = 22;
+const HL_SIZE = 22,
+  PDF_HL_SIZE = 16; // printed text is smaller
 const pen = {
   tool: null,
   ink: '',
@@ -48,9 +49,10 @@ function setPen(tool) {
   pen.tool = tool;
   if (tool && tool !== 'eraser') pen.last = tool;
   pen.stroke = pen.erasing = pen.touch = null;
-  const vp = $('viewport');
-  vp.classList.toggle('pen-mode', !!tool);
-  vp.classList.toggle('eraser-mode', tool === 'eraser');
+  for (const id of ['viewport', 'pdfView']) {
+    $(id).classList.toggle('pen-mode', !!tool);
+    $(id).classList.toggle('eraser-mode', tool === 'eraser');
+  }
   $('pen').setAttribute('aria-pressed', String(!!tool));
   $('penPanel').hidden = !tool;
   if (tool) {
@@ -133,6 +135,14 @@ function renderPenPanel() {
     pen.tool === 'eraser',
     () => setPen(pen.tool === 'eraser' ? pen.last : 'eraser'),
   );
+  sep();
+  btn(penIcon('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'), 'Undo (Ctrl+Z)', null, () =>
+    historyStep(),
+  ).id = 'penUndo';
+  btn(penIcon('<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>'), 'Redo (Ctrl+Shift+Z)', null, () =>
+    historyStep(true),
+  ).id = 'penRedo';
+  paintUndo();
   if (penMore) {
     btn(penIcon('<path d="M3 14c3-8 6-8 9-2s6 6 9-2"/>'), 'Smooth strokes', pen.smooth, () => {
       pen.smooth = !pen.smooth;
@@ -151,6 +161,13 @@ function renderPenPanel() {
       null,
       clearInkOnPage,
     );
+    if (typeof problem !== 'undefined' && problem.open)
+      btn(
+        penIcon('<path d="M13 3H6v18h12V8zM13 3v5h5M9.5 12.5l5 5M14.5 12.5l-5 5"/>'),
+        'Clear pen strokes on this PDF page',
+        null,
+        clearPdfInk,
+      );
   }
   btn(
     penIcon(penMore ? '<path d="M6 15l6-6 6 6"/>' : '<path d="M6 9l6 6 6-6"/>'),
@@ -161,6 +178,12 @@ function renderPenPanel() {
     },
   );
   placePanel(panel);
+}
+
+// Undo and Redo are greyed out when there is nothing to take back. Called after every change.
+function paintUndo() {
+  if ($('penUndo')) $('penUndo').disabled = !history.length;
+  if ($('penRedo')) $('penRedo').disabled = !future.length;
 }
 
 function clearInkOnPage() {
@@ -180,19 +203,27 @@ function clearInkOnPage() {
 $('pen').onclick = () => setPen(pen.tool ? null : pen.last);
 
 // ---------- Drawing ----------
-const vpPen = $('viewport');
+// The sheet under the pen: a page of the notes, or a page of the problem PDF.
+function penSheet(target) {
+  const el = target.closest?.('.book-page, .pdf-page');
+  if (!el) return null;
+  if (el.dataset.i) return { el, pdf: true, page: Number(el.dataset.i) };
+  return { el, pdf: false, page: isBoard() ? 0 : Number(el.id.replace('page-', '')) || 0 };
+}
+const sheetScale = sheet => (sheet.pdf ? sheet.el.offsetWidth / problem.sizes[sheet.page].w : zoom);
 
 function sheetPoint(sheet, e) {
-  const r = sheet.getBoundingClientRect();
-  return [r1((e.clientX - r.left) / zoom), r1((e.clientY - r.top) / zoom)];
+  const r = sheet.el.getBoundingClientRect(),
+    k = sheetScale(sheet);
+  return [r1((e.clientX - r.left) / k), r1((e.clientY - r.top) / k)];
 }
 
 // Pointer pressure: real for a stylus; mouse and finger get a steady width.
 const pressureOf = e => (e.pointerType === 'pen' ? e.pressure || 0.5 : 0.5);
 const isStylusEraser = e => e.pointerType === 'pen' && (e.button === 5 || e.buttons & 32);
 
-function eraseAt(sheet, page, a, b) {
-  const reach = 8 / Math.min(1, zoom) ** 0.5; // a little more forgiving when zoomed out
+function eraseAt(sheet, a, b) {
+  const reach = 8 / Math.min(1, sheetScale(sheet)) ** 0.5; // a little more forgiving when zoomed out
   const near = s => {
     const extra = (s.tool === 'hl' ? s.size : s.size * 1.2) / 2 + reach;
     for (let i = 0; i < s.pts.length; i++) {
@@ -202,16 +233,16 @@ function eraseAt(sheet, page, a, b) {
     }
     return false;
   };
-  const list = inkList(),
-    keep = [];
+  const here = s => (sheet.pdf ? onPdfPage(s, sheet.page) : (isBoard() ? 0 : s.page) === sheet.page);
+  const keep = [];
   let removed = 0;
-  for (const s of list) {
-    if ((isBoard() ? 0 : s.page) === page && near(s)) {
-      sheet.querySelector(`.ink-layer path[data-id="${s.id}"]`)?.remove();
+  for (const s of sheet.pdf ? pdfInkList() : inkList()) {
+    if (here(s) && near(s)) {
+      sheet.el.querySelector(`.ink-layer path[data-id="${s.id}"]`)?.remove();
       removed++;
     } else keep.push(s);
   }
-  if (removed) state.docs[state.mode].ink = keep;
+  if (removed) state.docs[sheet.pdf ? 'pdf' : state.mode].ink = keep;
   return removed;
 }
 
@@ -237,96 +268,6 @@ function paintLive() {
   if (!s) return;
   s.el.setAttribute('d', strokeD(s.data));
 }
-
-vpPen.addEventListener(
-  'pointerdown',
-  e => {
-    if (!pen.tool && !isStylusEraser(e)) return;
-    if (spaceHeld || e.button === 1) return; // panning (features.js) wins
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.pointerType === 'touch') {
-      // finger scrolls; ignored while the stylus is drawing
-      if (!pen.stroke && !pen.erasing)
-        pen.touch = { id: e.pointerId, x: e.clientX, y: e.clientY, left: vpPen.scrollLeft, top: vpPen.scrollTop };
-      return;
-    }
-    if (e.button !== 0 && e.button !== 5) return;
-    const sheet = e.target.closest?.('.book-page');
-    if (!sheet) return;
-    const page = isBoard() ? 0 : Number(sheet.id.replace('page-', '')) || 0;
-    activePage = page;
-    vpPen.setPointerCapture(e.pointerId);
-    const pt = sheetPoint(sheet, e);
-    if (pen.tool === 'eraser' || isStylusEraser(e)) {
-      pen.erasing = { id: e.pointerId, sheet, page, last: pt, removed: eraseAt(sheet, page, pt, pt) };
-      return;
-    }
-    const hl = pen.tool === 'hl';
-    const data = {
-      id: uid(),
-      page,
-      tool: hl ? 'hl' : 'pen',
-      ink: hl ? pen.hl : pen.ink,
-      size: hl ? HL_SIZE : PEN_SIZES.find(([k]) => k === pen.size)[2],
-      pr: !hl && e.pointerType === 'pen' ? 1 : 0,
-      pts: [[...pt, Math.round(pressureOf(e) * 100) / 100]],
-    };
-    if (!data.ink) delete data.ink;
-    if (!data.pr) delete data.pr;
-    const el = strokeEl(data);
-    inkLayer(sheet, hl ? 'hl' : 'pen').append(el);
-    pen.stroke = { id: e.pointerId, sheet, data, el, raw: data.pts[0], still: { x: e.clientX, y: e.clientY } };
-    armHold(pen.stroke);
-  },
-  true,
-);
-
-vpPen.addEventListener(
-  'pointermove',
-  e => {
-    if (pen.touch && e.pointerId === pen.touch.id) {
-      e.stopPropagation();
-      vpPen.scrollLeft = pen.touch.left - (e.clientX - pen.touch.x);
-      vpPen.scrollTop = pen.touch.top - (e.clientY - pen.touch.y);
-      return;
-    }
-    const er = pen.erasing;
-    if (er && e.pointerId === er.id) {
-      e.stopPropagation();
-      for (const c of e.getCoalescedEvents?.() || [e]) {
-        const pt = sheetPoint(er.sheet, c);
-        er.removed += eraseAt(er.sheet, er.page, er.last, pt);
-        er.last = pt;
-      }
-      return;
-    }
-    const s = pen.stroke;
-    if (!s || e.pointerId !== s.id) return;
-    e.stopPropagation();
-    if (s.snapped) return; // already turned into a clean shape; wait for pen-up
-    const pts = s.data.pts;
-    for (const c of e.getCoalescedEvents?.() || [e]) {
-      const [rx, ry] = sheetPoint(s.sheet, c),
-        last = pts.at(-1);
-      s.raw = [rx, ry];
-      // stabilizer: the ink follows the pen with a little lag, which irons out hand tremor
-      const x = pen.smooth ? r1(last[0] + (rx - last[0]) * SMOOTH_FOLLOW) : rx;
-      const y = pen.smooth ? r1(last[1] + (ry - last[1]) * SMOOTH_FOLLOW) : ry;
-      if (Math.hypot(x - last[0], y - last[1]) < 0.8) continue;
-      // light pressure smoothing so the line doesn't wobble
-      const p = s.data.pr ? Math.round((last[2] * 0.4 + pressureOf(c) * 0.6) * 100) / 100 : 0.5;
-      pts.push([x, y, p]);
-    }
-    // holding still at the end of a stroke turns it into a clean shape
-    if (Math.hypot(e.clientX - s.still.x, e.clientY - s.still.y) > HOLD_SLOP) {
-      s.still = { x: e.clientX, y: e.clientY };
-      armHold(s);
-    }
-    if (!penFrame) penFrame = requestAnimationFrame(paintLive);
-  },
-  true,
-);
 
 function penUp(e) {
   if (pen.touch && e.pointerId === pen.touch.id) {
@@ -357,22 +298,115 @@ function penUp(e) {
   }
   if (!s.snapped && pen.smooth) refineStroke(s);
   s.el.setAttribute('d', strokeD(s.data));
-  inkList().push(s.data);
+  (s.sheet.pdf ? pdfInkList() : inkList()).push(s.data);
   save();
 }
-vpPen.addEventListener('pointerup', penUp, true);
-vpPen.addEventListener('pointercancel', penUp, true);
-for (const type of ['click', 'dblclick', 'mousedown', 'contextmenu', 'selectstart'])
+for (const vpPen of [$('viewport'), $('pdfView')]) {
   vpPen.addEventListener(
-    type,
+    'pointerdown',
     e => {
-      if (pen.tool) {
-        e.preventDefault();
-        e.stopPropagation();
+      if (!pen.tool && !isStylusEraser(e)) return;
+      if (spaceHeld || e.button === 1) return; // panning (features.js) wins
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.pointerType === 'touch') {
+        // finger scrolls; ignored while the stylus is drawing
+        if (!pen.stroke && !pen.erasing)
+          pen.touch = { id: e.pointerId, x: e.clientX, y: e.clientY, left: vpPen.scrollLeft, top: vpPen.scrollTop };
+        return;
       }
+      if (e.button !== 0 && e.button !== 5) return;
+      const sheet = penSheet(e.target);
+      if (!sheet) return;
+      const page = sheet.page;
+      if (!sheet.pdf) activePage = page;
+      vpPen.setPointerCapture(e.pointerId);
+      const pt = sheetPoint(sheet, e);
+      if (pen.tool === 'eraser' || isStylusEraser(e)) {
+        pen.erasing = { id: e.pointerId, sheet, last: pt, removed: eraseAt(sheet, pt, pt) };
+        return;
+      }
+      const hl = pen.tool === 'hl';
+      const data = {
+        id: uid(),
+        page,
+        tool: hl ? 'hl' : 'pen',
+        ink: hl ? pen.hl : pen.ink,
+        size: hl ? (sheet.pdf ? PDF_HL_SIZE : HL_SIZE) : PEN_SIZES.find(([k]) => k === pen.size)[2],
+        pr: !hl && e.pointerType === 'pen' ? 1 : 0,
+        pts: [[...pt, Math.round(pressureOf(e) * 100) / 100]],
+      };
+      if (!data.ink) delete data.ink;
+      if (!data.pr) delete data.pr;
+      if (sheet.pdf) data.pdf = pdfKey();
+      const el = strokeEl(data);
+      inkLayer(sheet.el, hl ? 'hl' : 'pen').append(el);
+      pen.stroke = { id: e.pointerId, sheet, data, el, raw: data.pts[0], still: { x: e.clientX, y: e.clientY } };
+      armHold(pen.stroke);
     },
     true,
   );
+
+  vpPen.addEventListener(
+    'pointermove',
+    e => {
+      if (pen.touch && e.pointerId === pen.touch.id) {
+        e.stopPropagation();
+        vpPen.scrollLeft = pen.touch.left - (e.clientX - pen.touch.x);
+        vpPen.scrollTop = pen.touch.top - (e.clientY - pen.touch.y);
+        return;
+      }
+      const er = pen.erasing;
+      if (er && e.pointerId === er.id) {
+        e.stopPropagation();
+        for (const c of e.getCoalescedEvents?.() || [e]) {
+          const pt = sheetPoint(er.sheet, c);
+          er.removed += eraseAt(er.sheet, er.last, pt);
+          er.last = pt;
+        }
+        return;
+      }
+      const s = pen.stroke;
+      if (!s || e.pointerId !== s.id) return;
+      e.stopPropagation();
+      if (s.snapped) return; // already turned into a clean shape; wait for pen-up
+      const pts = s.data.pts;
+      for (const c of e.getCoalescedEvents?.() || [e]) {
+        const [rx, ry] = sheetPoint(s.sheet, c),
+          last = pts.at(-1);
+        s.raw = [rx, ry];
+        // stabilizer: the ink follows the pen with a little lag, which irons out hand tremor
+        const x = pen.smooth ? r1(last[0] + (rx - last[0]) * SMOOTH_FOLLOW) : rx;
+        const y = pen.smooth ? r1(last[1] + (ry - last[1]) * SMOOTH_FOLLOW) : ry;
+        if (Math.hypot(x - last[0], y - last[1]) < 0.8) continue;
+        // light pressure smoothing so the line doesn't wobble
+        const p = s.data.pr ? Math.round((last[2] * 0.4 + pressureOf(c) * 0.6) * 100) / 100 : 0.5;
+        pts.push([x, y, p]);
+      }
+      // holding still at the end of a stroke turns it into a clean shape
+      if (Math.hypot(e.clientX - s.still.x, e.clientY - s.still.y) > HOLD_SLOP) {
+        s.still = { x: e.clientX, y: e.clientY };
+        armHold(s);
+      }
+      if (!penFrame) penFrame = requestAnimationFrame(paintLive);
+    },
+    true,
+  );
+
+  vpPen.addEventListener('pointerup', penUp, true);
+  vpPen.addEventListener('pointercancel', penUp, true);
+  for (const type of ['click', 'dblclick', 'mousedown', 'contextmenu', 'selectstart'])
+    vpPen.addEventListener(
+      type,
+      e => {
+        if (pen.tool) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      },
+      true,
+    );
+}
 
 document.addEventListener(
   'keydown',

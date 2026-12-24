@@ -13,6 +13,7 @@ const hadNotes = savedText !== null;
 let localFull = false; // see notes.js
 function save(kind = 'operation') {
   trackChange(kind);
+  if (typeof paintUndo === 'function') paintUndo();
   try {
     const text = JSON.stringify(state);
     const changed = text !== savedText;

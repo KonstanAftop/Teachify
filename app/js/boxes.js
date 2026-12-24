@@ -514,6 +514,8 @@ function renderBook() {
   sizeTexts();
   settleBoxes();
   requestAnimationFrame(checkBookOverflow);
+  if (typeof renderPdfInk === 'function') renderPdfInk();
+  if (typeof paintUndo === 'function') paintUndo();
   if (typeof syncPager === 'function') syncPager();
   if (typeof paintAiBusy === 'function') paintAiBusy();
 }

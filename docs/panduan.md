@@ -91,10 +91,11 @@ Saat baris diedit, format terlihat sebagai penanda seperti `**tebal**` atau `{re
 
 ## Pena
 
-Tekan **P**. Coretan menjadi bagian dari catatan dan ikut ke PDF.
+Tekan **P**. Coretan di kertas menjadi bagian dari catatan dan ikut ke Save PDF. Pena juga bisa dipakai [di PDF soal](#pdf-soal).
 
 - Panah di bawah panel membuka pilihan lain: warna tambahan, garis tebal, penghalus goresan, perapi bentuk, dan hapus semua coretan.
 - **Bentuk rapi:** gambar garis, lingkaran, segitiga, atau kotak, lalu tahan sekitar setengah detik sebelum diangkat.
+- **Undo** dan **Redo** ada di panel, atau tekan Ctrl+Z dan Ctrl+Shift+Z. Berlaku juga untuk coretan di PDF.
 - **E** untuk penghapus. Ujung penghapus di stylus juga berfungsi.
 - Panelnya bisa digeser lewat garis kecil di atasnya. Klik dua kali garis itu untuk mengembalikan.
 - **Esc** atau **P** mematikan pena.
@@ -112,6 +113,10 @@ Klik **Problem PDF** atau jatuhkan file PDF ke jendela.
 - Geser garis tengah untuk mengatur lebar, klik dua kali untuk membagi rata.
 - Perbesar dengan tombolnya, atau Ctrl+scroll.
 - PDF disimpan bersama catatannya, jadi terbuka lagi di sesi berikutnya.
+- **Mencoret PDF:** tekan **P**, lalu coret langsung di soal. Pena, stabilo, penghapus, dan perapi bentuk bekerja sama seperti di kertas. Selama pena aktif, geser halaman PDF dengan scroll, atau tahan Spasi lalu geser.
+- Coretan tersimpan di catatan. File PDF aslinya tidak berubah, dan coretan di PDF tidak ikut ke Save PDF.
+- Kalau PDF diganti, coretannya disembunyikan dan muncul lagi saat PDF yang sama dibuka.
+- Untuk menghapus semua coretan di satu halaman PDF, buka panah di bawah panel pena, lalu pilih **Clear pen strokes on this PDF page**.
 
 ## Grafik, bangun, dan gambar
 

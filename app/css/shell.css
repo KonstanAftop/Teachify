@@ -428,6 +428,11 @@ body:has(.line-wrap.editing) #addText {
   height: 36px;
   border-radius: 12px;
 }
+#penPanel button:disabled {
+  opacity: 0.35;
+  cursor: default;
+  background: none;
+}
 #pager button:disabled {
   opacity: 0.3;
   cursor: default;
@@ -909,9 +914,23 @@ body.teach #pager:not(:hover, :focus-within) {
   align-items: center;
 }
 .pdf-page {
+  /* always white paper, so the pen keeps its light-mode colours (see base.css) */
+  --fg: #14171f;
+  position: relative;
+  isolation: isolate;
   background: #fff;
   box-shadow: 0 5px 0 -4px #141e3c24;
   flex: none;
+}
+.pdf-page .ink-layer {
+  overflow: hidden;
+}
+/* the highlighter lies over the printed text without covering it */
+.pdf-page .ink-layer.hl {
+  mix-blend-mode: multiply;
+}
+.pdf-page .ink-hl {
+  opacity: 1 !important;
 }
 .pdf-page canvas {
   display: block;

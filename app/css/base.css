@@ -593,7 +593,8 @@ button:focus-visible {
 }
 
 /* ---------- Colour tokens (light) ---------- */
-:root {
+:root,
+.pdf-page {
   --ink-red: #c62828;
   --ink-blue: #1565c0;
   --ink-green: #2e7d32;
@@ -1044,7 +1045,8 @@ button:focus-visible {
 }
 
 /* ---------- Partial colour / highlighter / styles (inline marks) ---------- */
-:root {
+:root,
+.pdf-page {
   --hl-yellow: #ffe27a;
   --hl-green: #b9f0b0;
   --hl-pink: #ffc4dd;
@@ -1374,14 +1376,18 @@ button:focus-visible {
   }
 }
 #viewport.pen-mode,
-#viewport.pen-mode * {
+#viewport.pen-mode *,
+#pdfView.pen-mode,
+#pdfView.pen-mode * {
   cursor: crosshair !important;
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
 }
 #viewport.eraser-mode,
-#viewport.eraser-mode * {
+#viewport.eraser-mode *,
+#pdfView.eraser-mode,
+#pdfView.eraser-mode * {
   cursor: cell !important;
 }
 .ink-shape {

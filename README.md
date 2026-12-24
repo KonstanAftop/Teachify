@@ -96,9 +96,9 @@ Daftar lengkapnya ada di [panduan](docs/panduan.md#menulis-rumus). Kalau kamu bi
 
 ### PDF soal di samping catatan
 
-Jatuhkan file PDF ke jendela Teachify. Soal di kiri, pembahasan di kanan, dan garis tengahnya bisa digeser.
+Jatuhkan file PDF ke jendela Teachify. Soal di kiri, pembahasan di kanan, dan garis tengahnya bisa digeser. Tekan **P** untuk melingkari atau menandai soal langsung di PDF-nya.
 
-![Lembar soal PDF di kiri dan catatan pembahasan di kanan](docs/gambar/pdf-soal.png)
+![Lembar soal PDF dengan coretan pena dan stabilo di kiri, dan catatan pembahasan di kanan](docs/gambar/pdf-soal.png)
 
 ### Mode mengajar dan laser
 
@@ -108,7 +108,7 @@ Tekan **F** supaya hanya kertas yang terlihat, dan **L** untuk laser. Tahan tomb
 
 ### Pena, stabilo, dan penghapus
 
-Tekan **P** untuk mencoret bebas dengan mouse, pen tablet, atau stylus. Gambar lingkaran atau garis lalu **tahan sebentar**, dan bentuknya otomatis jadi rapi.
+Tekan **P** untuk mencoret bebas dengan mouse, pen tablet, atau stylus, di kertas maupun di PDF soal. Gambar lingkaran atau garis lalu **tahan sebentar**, dan bentuknya otomatis jadi rapi.
 
 ![Panel pena berisi pilihan warna, ukuran, stabilo, dan penghapus](docs/gambar/pena.png)
 

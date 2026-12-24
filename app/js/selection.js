@@ -15,6 +15,9 @@ const clone = value => JSON.parse(JSON.stringify(value));
 const ALLOWED_TYPES = ['math', 'text', 'image', 'graph', 'shape'];
 
 // ---------- Undo / redo ----------
+// Markers the app keeps for itself, and empty lists: not something to undo.
+const withoutMarkers = text =>
+  text.replace(/,"pdf":\{(?:"ink":\[\])?\}|,"ink":\[\]|,"(?:hug|slash|font|layout)":\d+/g, '');
 function trackChange(kind) {
   const current = JSON.stringify(state);
   if (lastSnapshot === null) {
@@ -22,6 +25,10 @@ function trackChange(kind) {
     return;
   }
   if (current === lastSnapshot) return;
+  if (withoutMarkers(current) === withoutMarkers(lastSnapshot)) {
+    lastSnapshot = current;
+    return;
+  }
   const now = Date.now();
   if (kind !== 'typing' || now - lastTyping > 700) {
     history.push(lastSnapshot);
@@ -63,6 +70,7 @@ function historyStep(redo = false) {
   clearSelection();
   save();
   render();
+  showPdfChange(before, state);
 }
 
 // ---------- Selection ----------
